@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Entrenador por voz para una rutina de calistenia en casa con aros, barra y ligas. Un muñeco tierno muestra cómo se hace cada ejercicio, una pantalla a la vez y en colores pastel: dice cuándo empezar cada serie, cuenta los descansos, pregunta cuántas repeticiones hiciste y guarda el historial para compararlo con la sesión anterior.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pecoso">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-180.png">
 <meta name="theme-color" content="#EDF5FF">
@@ -27,8 +27,9 @@ body[data-t=rosa]{--c1:#FFC9DE;--c2:#FFF1F7;--acc:#F57FAA}
 body[data-t=crema]{--c1:#E9E1D6;--c2:#FFF8F1;--acc:#7C748A}
 *{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
-/* Franja bajo la hora (iOS 26 pinta la barra con el elemento fijo y opaco de arriba): toma el color del tope de cada pantalla */
-#tb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background-color:var(--tb,#EDF5FF);z-index:80;pointer-events:none;transition:background-color .5s}
+/* Franja fina arriba: iOS 26 pinta la barra de la hora con el elemento fijo y opaco del borde de arriba.
+   Toma el color del tope de cada pantalla y las pantallas empiezan debajo de ella (.scr top 12px): se ve como parte de la barra y no tapa nada. */
+#tb{position:fixed;top:0;left:0;right:0;height:12px;background-color:var(--tb,#EDF5FF);z-index:80;pointer-events:none}
 html,body{height:100%}
 body{font-family:var(--font);color:var(--ink);background:var(--c2);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background-color .5s;overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit}
@@ -36,7 +37,7 @@ button{border:0;background:none;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 /* Pantallas: una a la vez */
-.scr{position:fixed;inset:0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
+.scr{position:fixed;inset:12px 0 0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
   padding:max(14px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,var(--c2) 0%,color-mix(in srgb,var(--c1) 50%,var(--c2)) 100%);overflow:hidden}
 body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=lib] #lib,body[data-view=exScr] #exScr,body[data-view=estira] #estira,body[data-view=str] #str,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run,body[data-view=cuerpo] #cuerpo,body[data-view=copia] #copia{display:flex}
@@ -602,8 +603,9 @@ const TBC={};
 function topColor(){
  const y=(parseFloat(getComputedStyle($('#tb')).height)||0)+2,x=innerWidth/2;
  for(const el of document.elementsFromPoint(x,y)){
-  const cs=getComputedStyle(el);
-  if(el.tagName==='IMG'&&el.naturalWidth&&+cs.opacity>.5){const c=imgRow(el,cs,y);if(c)return c}
+  /* solo imágenes y el fondo de la pantalla: una tarjeta de una lista desplazada no cuenta */
+  if(el.tagName!=='IMG'&&!el.classList.contains('scr')&&el!==document.body)continue;const cs=getComputedStyle(el);
+  if(el.tagName==='IMG'&&el.complete&&el.naturalWidth&&+cs.opacity>.5){const c=imgRow(el,cs,y);if(c)return c}
   const bi=cs.backgroundImage;if(bi&&bi.includes('gradient')){const m=bi.match(/rgba?\([^)]*\)/);if(m)return m[0]}
   const bc=cs.backgroundColor,a=bc.match(/rgba\([^)]*,\s*([\d.]+)\)/);if(bc!=='transparent'&&(!a||+a[1]>.9))return bc;
  }
@@ -616,11 +618,13 @@ function imgRow(img,cs,y){
  const ny=Math.max(0,Math.min(nh-4,Math.round((y-r.top-oy)/sy))),x0=Math.max(0,(innerWidth*.25-r.left-ox)/sx),x1=Math.min(nw,(innerWidth*.75-r.left-ox)/sx);
  if(x1<=x0)return null;const k=img.src+'|'+ny;if(TBC[k])return TBC[k];
  try{const c=document.createElement('canvas');c.width=16;c.height=1;const g=c.getContext('2d');g.drawImage(img,x0,ny,x1-x0,4,0,0,16,1);
-  const d=g.getImageData(0,0,16,1).data,px=[];for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);
-  px.sort((p,q)=>(p[0]+p[1]+p[2])-(q[0]+q[1]+q[2]));const m=px[8];return TBC[k]=`rgb(${m[0]},${m[1]},${m[2]})`}catch(_){return null}
+  const d=g.getImageData(0,0,16,1).data,px=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>200)px.push([d[i],d[i+1],d[i+2]]);
+  if(px.length<12)return null; /* imagen aún sin decodificar: no se guarda, se vuelve a medir */
+  px.sort((p,q)=>(p[0]+p[1]+p[2])-(q[0]+q[1]+q[2]));const m=px[px.length>>1];return TBC[k]=`rgb(${m[0]},${m[1]},${m[2]})`}catch(_){return null}
 }
 let tbT=0;
-function updTop(){if(!(parseFloat(getComputedStyle($('#tb')).height)>0))return;cancelAnimationFrame(tbT);tbT=requestAnimationFrame(()=>{$('#tb').style.setProperty('--tb',topColor());setTimeout(()=>$('#tb').style.setProperty('--tb',topColor()),600)})}
+function setTop(){const c=topColor();$('#tb').style.setProperty('--tb',c);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c}
+function updTop(){cancelAnimationFrame(tbT);tbT=requestAnimationFrame(()=>{setTop();setTimeout(setTop,600);setTimeout(setTop,1600)})}
 new MutationObserver(updTop).observe(document.body,{attributes:true,attributeFilter:['data-view','data-t']});
 new MutationObserver(updTop).observe($('#home'),{attributes:true,attributeFilter:['data-mood']});
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG')updTop()},true);
@@ -1397,7 +1401,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.10';
+const APPV='2026-12-08.11';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
