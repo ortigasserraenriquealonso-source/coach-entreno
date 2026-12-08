@@ -75,13 +75,14 @@ h2{font-size:32px;font-weight:900;line-height:1.1;letter-spacing:-.01em;flex:non
 .sub b{color:var(--ink);font-weight:900}
 .tv{font-size:30px;font-variant-numeric:tabular-nums}
 .center{text-align:center}
-.btns{display:flex;flex-direction:column;gap:12px;margin-top:20px;flex:none}
+.btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:20px;flex:none}
 .btns:empty{display:none}
-.btns.row{flex-direction:row}
-.btn{height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:22px;width:100%}
+.btns.row{flex-direction:row;justify-content:center}
+.btns.row .btn{min-width:0;width:165px;padding:0 14px}
+/* Un solo tamaño de botón en toda la app: 54 de alto, letra 18, 210 de ancho (165 si van dos lado a lado) */
+.btn{height:54px;border-radius:27px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:18px;width:auto;min-width:210px;padding:0 24px;flex:none}
 .btn.p{background:var(--ink);color:var(--cream)}
 .btn.s{background:rgba(255,255,255,.8);color:var(--ink)}
-.btn.sm{height:54px;font-size:18px;width:auto;min-width:210px;padding:0 34px;align-self:center}
 .btn:disabled{opacity:.4}
 .hint{display:block;align-self:center;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:var(--mute);padding:6px 12px;min-height:34px;flex:none}
 button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
@@ -95,7 +96,6 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px;flex:none}
 .nums button{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);font-size:30px;font-weight:900;position:relative}
 .nums button.t{background:var(--ink);color:var(--cream)}
-.nums button.t::after{content:"meta";position:absolute;left:0;right:0;bottom:-22px;font-size:13px;color:var(--mute);font-weight:800}
 .step{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;margin-top:20px;align-items:center}
 .step .v{text-align:center;font-size:60px;font-weight:900;font-variant-numeric:tabular-nums}
 .step button{height:72px;border-radius:36px;background:rgba(255,255,255,.85);font-size:34px;font-weight:900}
@@ -123,7 +123,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .day summary::-webkit-details-marker{display:none}
 .day summary b{font-size:19px;font-weight:900}
 .day summary span{font-size:15px;font-weight:700;color:var(--mute)}
-.day .btn{height:56px;font-size:18px;margin:8px 0 16px;background:var(--c2)}
+.day .btn{margin:8px 0 16px;background:var(--c2)}
 .day .btn.warn{background:#FFC9DE}
 .mu.flip img{transform:scaleX(-1)}
 #str .bar{display:block}
@@ -205,7 +205,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .exg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:18px;flex:none}
 .exg button{display:flex;flex-direction:column;gap:8px;text-align:left}
 .exg img{width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:22px;display:block;box-shadow:0 12px 24px -16px rgba(46,42,59,.45)}
-.exg b{font-size:16px;font-weight:900;line-height:1.2;padding:0 4px}
+.exg b{font-size:16px;font-weight:900;line-height:1.2;padding:0 4px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exg span{font-size:14px;font-weight:800;color:var(--mute);padding:0 4px;margin-top:-4px;font-variant-numeric:tabular-nums}
 .card{background:rgba(255,255,255,.8);border-radius:24px;padding:4px 20px 20px;margin-top:16px}
 .card .sub{font-size:16px}
@@ -253,7 +253,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .list div u{text-decoration:none;font-size:15px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--menta,#B4EAD2);white-space:nowrap}
 .list div u.eq{background:rgba(46,42,59,.08)}
 
-@media (max-height:720px){h2{font-size:28px}.big{font-size:76px}.btn{height:64px}.sub{font-size:17px}.stage{margin:10px 0 12px}}
+@media (max-height:720px){h2{font-size:28px}.big{font-size:76px}.sub{font-size:17px}.stage{margin:10px 0 12px}}
 @media (prefers-reduced-motion:reduce){.mu.boing .st,.mu.idle .st,.ib.on::after{animation:none}body{transition:none}}
 </style>
 </head>
@@ -272,8 +272,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="sleep" class="scr">
   <div class="top"><button class="ib back" aria-label="Volver"></button><div class="prog"><i class="half"></i><i></i></div><span style="width:46px"></span></div>
   <div class="stage"><div class="mu" id="sleepMu"></div></div>
-  <h2 class="center">¿Dormiste 6 horas o más?</h2>
-  <p class="sub center">Si no, hoy hacemos una serie menos.</p>
+  <h2 class="center">¿Dormiste 6 horas?</h2>
   <div class="btns"><button class="btn p" id="sleepYes">Sí</button><button class="btn s" id="sleepNo">No, menos</button></div>
 </section>
 
@@ -281,8 +280,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="mic" class="scr">
   <div class="top"><button class="ib back" aria-label="Volver"></button><div class="prog"><i class="on"></i><i class="half"></i></div><span style="width:46px"></span></div>
   <div class="stage"><div class="mu" id="micMu"></div></div>
-  <h2 class="center">¿Te escucho por el micrófono?</h2>
-  <p class="sub center">Pon tu música. Al terminar cada serie solo dime cuántas hiciste.</p>
+  <h2 class="center">¿Te escucho?</h2>
   <div class="btns"><button class="btn p" id="micYes">Sí, escúchame</button><button class="btn s" id="micNo">Prefiero tocar</button></div>
 </section>
 
@@ -291,7 +289,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Más</h2>
   <div class="duo">
-    <button class="pic" data-go="lib"><i><img src="cuadros/dominadas-3.webp" alt=""></i><b>Todos los entrenos</b><span>5 rutinas</span></button>
+    <button class="pic" data-go="lib"><i><img src="cuadros/dominadas-3.webp" alt=""></i><b>Entrenos</b><span>5 rutinas</span></button>
     <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
   </div>
   <div class="pills">
@@ -318,7 +316,6 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="lib" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Todos los entrenos</h2>
-  <p class="sub">Toca uno para ver sus ejercicios.</p>
   <div class="gal" id="libList"></div>
   <div style="height:24px;flex:none"></div>
 </section>
@@ -345,8 +342,8 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="estira" class="scr bleed">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><span class="chip" id="estChip"></span></div>
   <div class="stage"><div class="mu" id="estMu"></div></div>
-  <h2>Estiramientos profundos</h2>
-  <p class="sub">13 posturas lentas, sin nada de fuerza. Para la mañana o cuando estés contracturado. Solo necesitas el mat.</p>
+  <h2>Estiramientos</h2>
+  <p class="sub">13 posturas suaves</p>
   <div class="btns"><button class="btn p" id="estGo">Empezar</button></div>
 </section>
 
@@ -364,18 +361,17 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="cmds" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Lo que le puedes decir</h2>
-  <p class="sub">En el descanso, si dices un número, corrige la última serie.</p>
   <div class="list">
-    <div class="say"><b>«diez»</b><span>Al terminar la serie, dile el número. La termina y la anota.</span></div>
-    <div class="say"><b>«listo»</b><span>Terminaste. Te pregunta cuántas; si no contestas, anota la meta.</span></div>
-    <div class="say"><b>«las mismas»</b><span>Hiciste justo la meta.</span></div>
-    <div class="say"><b>«más tiempo»</b><span>Treinta segundos más de descanso.</span></div>
-    <div class="say"><b>«siguiente»</b><span>Cortas el descanso y empiezas ya.</span></div>
-    <div class="say"><b>«pausa» · «sigue»</b><span>Congela todo y lo retoma.</span></div>
-    <div class="say"><b>«saltar ejercicio»</b><span>Pasa al siguiente ejercicio.</span></div>
-    <div class="say"><b>«nota liga verde»</b><span>Guarda un ajuste del ejercicio y te lo recuerda la próxima vez.</span></div>
-    <div class="say"><b>«repite»</b><span>Vuelve a decir qué toca.</span></div>
-    <div class="say"><b>«terminar entrenamiento»</b><span>Cierra la sesión y te da el resumen.</span></div>
+    <div class="say"><b>«diez»</b><span>Cuántas hiciste</span></div>
+    <div class="say"><b>«listo»</b><span>Terminaste la serie</span></div>
+    <div class="say"><b>«las mismas»</b><span>Hiciste la meta</span></div>
+    <div class="say"><b>«más tiempo»</b><span>30 s más de descanso</span></div>
+    <div class="say"><b>«siguiente»</b><span>Cortas el descanso</span></div>
+    <div class="say"><b>«pausa» · «sigue»</b><span>Paras y sigues</span></div>
+    <div class="say"><b>«saltar ejercicio»</b><span>Pasas al siguiente</span></div>
+    <div class="say"><b>«nota liga verde»</b><span>Anota un ajuste</span></div>
+    <div class="say"><b>«repite»</b><span>Repite qué toca</span></div>
+    <div class="say"><b>«terminar entrenamiento»</b><span>Cierra la sesión</span></div>
   </div>
   <div style="height:24px;flex:none"></div>
 </section>
@@ -385,16 +381,16 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Voz y micrófono</h2>
   <div class="card">
-    <label class="ck"><input type="checkbox" id="sVoz"> Que el entrenador hable (si no, solo sonidos)</label>
+    <label class="ck"><input type="checkbox" id="sVoz"> Que Pecoso hable</label>
     <label class="f">Voz<select id="sVoice"></select></label>
     <label class="f">Velocidad de la voz<input type="range" id="sRate" min="0.8" max="1.3" step="0.05"></label>
-    <label class="f">Segundos para decir cuántas<select id="sAsk"><option>6</option><option>8</option><option>10</option><option>15</option></select></label>
+    <label class="f">Tiempo para decir cuántas<select id="sAsk"><option>6</option><option>8</option><option>10</option><option>15</option></select></label>
   </div>
   <div class="card">
-    <label class="ck"><input type="checkbox" id="sMic"> Escucharme por el micrófono</label>
+    <label class="ck"><input type="checkbox" id="sMic"> Que me escuche</label>
     <p class="sub" id="micnote"></p>
   </div>
-  <div class="btns"><button class="btn s" id="testBtn">Probar los sonidos</button><button class="btn s" id="micTestBtn">Probar el micrófono</button></div>
+  <div class="btns"><button class="btn s" id="testBtn">Probar sonido</button><button class="btn s" id="micTestBtn">Probar micrófono</button></div>
   <p class="sub center" id="micTestOut"></p>
   <div style="height:24px;flex:none"></div>
 </section>
@@ -455,7 +451,15 @@ $('#moreBtn').innerHTML=I.dots;$('#pauseBtn').innerHTML=I.pause;$('#strPause').i
 /* ---------- Color de cada pantalla ---------- */
 const TC={cielo:'#EDF5FF',lila:'#F3EFFF',durazno:'#FFF0E9',menta:'#EAF8F1',mante:'#FFF8DE',rosa:'#FFF1F7',crema:'#FFF8F1'};
 function theme(t){document.body.dataset.t=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TC[t]}
-function view(v,t){document.body.dataset.view=v;if(t)theme(t)}
+const SHORT={'Dominadas supinas o neutras con liga':'Dominadas con liga','Dominadas supinas con liga':'Dominadas supinas','Elevación de talones a una pierna':'Talones a 1 pierna','Remo en aros, pies adelantados':'Remo pies adelante','Puente de glúteo a una pierna':'Puente a 1 pierna','Sentadilla a una pierna':'Sentadilla a 1 pierna','Hip thrust a una pierna':'Hip thrust a 1 pierna','Peso muerto a una pierna':'Peso muerto a 1 pierna','Curl de bíceps en aros':'Curl de bíceps','Extensión de tríceps en aros':'Tríceps en aros','Elevación de rodillas colgado':'Rodillas colgado','Elevaciones laterales con liga':'Laterales con liga','Flexiones en aros con pausa':'Flexiones con pausa','Flexiones en aros al fallo':'Flexiones al fallo','Flexiones pike en el mat':'Flexiones pike'};
+const shortName=n=>SHORT[n]||n;
+/* Un título nunca se parte: si no entra en una línea, se achica la letra (mínimo 20 px). */
+function fit(el,min=20){if(!el.isConnected)return;el.style.fontSize='';el.style.whiteSpace='nowrap';if(!el.offsetParent)return;let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&f>min){f-=1;el.style.fontSize=f+'px'}}
+/* Los nombres de las tarjetas tampoco se parten: bajan hasta 12 px y, si aún no entran, terminan en «…». */
+const fitAll=()=>{document.querySelectorAll('h2').forEach(e=>fit(e));document.querySelectorAll('.exg b').forEach(e=>fit(e,12))};
+new MutationObserver(ms=>{const s=new Set();let g=false;ms.forEach(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;const h=t?.closest?.('h2');if(h)s.add(h);if(t?.closest?.('.exg'))g=true});s.forEach(e=>fit(e));if(g)requestAnimationFrame(()=>document.querySelectorAll('.exg b').forEach(e=>fit(e,12)))}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+addEventListener('resize',fitAll);
+function view(v,t){document.body.dataset.view=v;if(t)theme(t);requestAnimationFrame(fitAll)}
 
 /* ---------- El muñeco ---------- */
 // Cada ejercicio son 3 cuadros (cuadros/<slug>-1..3.webp); las poses de guía, uno (cuadros/guia-N.webp).
@@ -656,10 +660,10 @@ function micPossible(){return!!(DICT||(!inArtifact&&NativeSR))}
 function micAvailable(){return S.mic&&micPossible()}
 function micNote(){
  let t;
- if(!S.mic)t='Micrófono apagado: al terminar cada serie toca «Terminé». Lo demás va solo.';
- else if(DICT)t='Te escucho con el dictado de Claude. Funciona en Chrome y en la app de escritorio.';
- else if(!inArtifact&&NativeSR)t='Te escucho con el micrófono del navegador. La primera vez te pedirá permiso. En el iPhone, ábrela en Safari y pruébala antes con «Probar micrófono». Tu historial se guarda en este teléfono.';
- else t='Aquí no puedo escucharte: al terminar cada serie toca «Terminé». Los tiempos, los avisos y el registro van solos.';
+ if(!S.mic)t='Apagado: toca «Terminé».';
+ else if(DICT)t='Con el dictado de Claude.';
+ else if(!inArtifact&&NativeSR)t='En el iPhone, ábrela en Safari.';
+ else t='Aquí no te escucho: toca «Terminé».';
  $('#micnote').textContent=t;
 }
 function micUI(){const b=$('#micPill');b.classList.toggle('on',mic.on);b.hidden=!mic.on&&!micAvailable();const t=mic.on?'Te escucho':(micAvailable()?'Toca para que te escuche':'Sin micrófono');$('#micTxt').textContent=t;b.setAttribute('aria-label',t)}
@@ -828,7 +832,7 @@ function finish(manual,conf){
   let d=null;if(prev){d=0;today.forEach((v,i)=>{if(v!=null&&prev[i]!=null)d+=v-prev[i]})}
   if(d>0){up++;if(!best||d>best.d)best={n,d}}
   const tag=d==null?'<u class="t-new">nueva</u>':d>0?`<u class="t-up">+${d}</u>`:d===0?'<u class="t-eq">igual</u>':`<u class="t-eq">−${-d}</u>`;
-  list+=`<div><b>${esc(n)}</b><span><i>${esc(today.map(v=>v??'–').join('·'))}</i>${tag}</span></div>`;
+  list+=`<div><b>${esc(shortName(n))}</b><span><i>${esc(today.map(v=>v??'–').join('·'))}</i>${tag}</span></div>`;
  }
  const min=Math.round((s.t1-s.t0)/60000);
  const withPrev=names.filter(n=>lastFor(n,s.id)).length;
@@ -913,19 +917,19 @@ function render(){
   mu(mE,WK[run.warm]||'ex/calentamiento');chipH=`${I.sun} Calentamiento · ${run.warm+1} de ${WARM.length}`;nameT=run.label;nm.className='center';
   const nx=WARM[run.warm+1];
   infoH=`<p class="sub center"><b class="tv" id="tval"></b> · Sigue: ${esc(nx?nx[2].toLowerCase():'el primer ejercicio')}</p>`;
-  btnH='<button class="btn s" data-a="skipWarm">Saltar calentamiento</button>';
+  btnH='<button class="btn s" data-a="skipWarm">Saltar</button>';
  }else if(p==='ready'){
-  mu(mE,exKey(st.ex.n));chipH=`${I.glass} Prepárate · Ejercicio ${st.ei+1} de ${nEx}`;nameT=st.ex.n;
+  mu(mE,exKey(st.ex.n));chipH=`${I.glass} Prepárate · Ejercicio ${st.ei+1} de ${nEx}`;nameT=shortName(st.ex.n);
   infoH=goalH(st);
   const nl=noteLine(st);if(nl)infoH+=`<p class="note">${esc(nl)}</p>`;
   btnH='<button class="btn p" data-a="go">Vamos</button>';
  }else if(p==='work'){
-  mu(mE,exKey(st.ex.n));chipH='';nameT=st.ex.n;
+  mu(mE,exKey(st.ex.n));chipH='';nameT=shortName(st.ex.n);
   infoH=goalH(st);
   btnH='<button class="btn p" data-a="done">Terminé</button>';
   hint.textContent=micAvailable()?'o di «listo»':'';
  }else if(p==='hold'||p==='switch'){
-  mu(mE,exKey(st.ex.n));chipH=p==='hold'?`${I.play} Aguanta · serie ${st.i+1} de ${st.n}`:`${I.glass} Cambia de lado`;nameT=st.ex.n;
+  mu(mE,exKey(st.ex.n));chipH=p==='hold'?`${I.play} Aguanta · serie ${st.i+1} de ${st.n}`:`${I.glass} Cambia de lado`;nameT=shortName(st.ex.n);
   infoH=`<div class="goal"><span class="big" id="tval"></span><span class="u">segundos${run.label?' · '+esc(run.label):''}</span></div>`;
  }else if(p==='ask'){
   mu(mE,G.escucha);chipH=mic.on?`${I.ear.replace('<svg','<svg style="stroke:#E0A400;stroke-width:2.4;fill:none"')} Te escucho`:'';
@@ -941,7 +945,7 @@ function render(){
   chipH=x?`${I.check} Anotado: ${x.v}${st.ex.seg?' s':''} · serie ${st.i+1} de ${st.n}`:`${I.check} Descanso`;
   nameT='';
   const nx=run.q[run.k+1];
-  infoH=`<div class="center"><span class="big" id="tval"></span></div><p class="sub center">${nx?esc((nx.ex.n!==st.ex.n?nx.ex.n+' · ':'')+'serie '+(nx.i+1)+' de '+nx.n+' · '+goalText(nx).toLowerCase()).replace(/^/,'Sigue: '):''}</p>`;
+  infoH=`<div class="center"><span class="big" id="tval"></span></div><p class="sub center">${nx?esc((nx.ex.n!==st.ex.n?shortName(nx.ex.n)+' · ':'')+'serie '+(nx.i+1)+' de '+nx.n+' · '+goalText(nx).toLowerCase()).replace(/^/,'Sigue: '):''}</p>`;
   btns.className='btns row';btnH='<button class="btn s" data-a="more">+30 s</button><button class="btn p" data-a="skipRest">Ya estoy</button>';
  }
  if(p!=='ask')hint.style.marginTop='';
@@ -971,7 +975,7 @@ function renderHome(){
  const last=S.sessions.filter(s=>!s.del).sort((a,b)=>b.t0-a.t0)[0];
  const canResume=!!(last&&!last.t1&&last.date===today&&PLAN[last.key]&&last.sets.length>0);
  $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
- const info=`${capi(PLAN[k].s)} · ${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
+ const info=`${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
  if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
   $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
   $('#hTitle').textContent='Hoy ya entrenaste ✓';
@@ -982,8 +986,8 @@ function renderHome(){
   $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
   if(canResume)$('#resumeBtn').className='btn p sm';
   mu($('#homeMu'),G.sol);
-  $('#hTitle').textContent=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
-  $('#hSub').textContent=canResume?`Te quedaste a la mitad de ${PLAN[last.key].t}. Seguimos cuando quieras.`:`Llegó tu momento. Hoy toca ${PLAN[k].t}.`;
+  $('#hTitle').textContent='Bienvenido';
+  $('#hSub').textContent=canResume?`Te quedaste en ${PLAN[last.key].t}.`:`Hoy toca ${PLAN[k].t}.`;
   $('#startBtn').textContent='Entrenar ahora';
  }
  renderMore(p,k,info);micNote();
@@ -1007,35 +1011,35 @@ function renderLib(){
 function renderPlan(k){
  libK=k;const xs=partsOf(k),today=k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
  $('#listTitle').textContent=PLAN[k].t;
- $('#planSub').textContent=today?`Te toca hoy. ${p.t}: ${p.rir}`:`${capi(PLAN[k].s)}. Toca un ejercicio para ver cómo se hace.`;
+ $('#planSub').textContent=today?`Hoy · ${p.rir}`:capi(PLAN[k].s);
  $('#planList').innerHTML=xs.map((x,i)=>{
   let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?x.r[0]+'–'+x.r[1]+(x.seg?' s':''):'fallo'}`;
-  return`<button data-x="${i}"><img src="${thumb(x.n)}" alt="" loading="lazy"><b>${esc(x.n)}</b><span>${esc(em)}</span></button>`}).join('');
+  return`<button data-x="${i}"><img src="${thumb(x.n)}" alt="" loading="lazy"><b>${esc(shortName(x.n))}</b><span>${esc(em)}</span></button>`}).join('');
 }
 function renderEx(i){
  const xs=partsOf(libK);libI=(i+xs.length)%xs.length;const x=xs[libI];
  mu($('#exMu'),exKey(x.n));
  $('#exChip').textContent=`${libI+1} de ${xs.length}`;
- $('#exName').textContent=x.n;
+ $('#exName').textContent=shortName(x.n);
  const lado=x.lado?` por ${x.lado}`:'';
- $('#exInfo').textContent=[`${x.s} series de ${rango(x)}${lado}`,`descanso ${fmtRest(x.d)}`].join(' · ')+'.'+(x.tip?` ${capi(x.tip)}.`:'');
+ $('#exInfo').textContent=`${x.s} × ${rango(x)} · ${fmtRest(x.d)}`;
 }
 
 /* ---------- Estiramientos: profundos, lentos, sin fuerza ---------- */
 const STRETCH=[
- {s:'respira',n:'Respira profundo',d:60,t:'Boca arriba, rodillas dobladas y las manos en la panza. Inhala por la nariz y siente cómo sube la panza; suelta el aire lento por la boca.'},
- {s:'cuello',n:'Cuello al hombro',d:45,lado:1,t:'Sentado y alto. Lleva la oreja al hombro; la mano sobre la cabeza solo pesa, no jala. Deja caer el otro hombro.'},
- {s:'hombro',n:'Brazo cruzado',d:40,lado:1,t:'Cruza el brazo estirado por delante del pecho y abrázalo con el otro. Los hombros, lejos de las orejas.'},
- {s:'gato-vaca',n:'Gato y vaca',d:60,t:'En cuatro apoyos. Al soltar el aire, redondea la espalda y mira al ombligo; al tomarlo, hunde la panza y mira al frente. Muy lento.'},
- {s:'hilo-aguja',n:'Hilo en la aguja',d:45,lado:1,t:'Desde cuatro apoyos, pasa un brazo por debajo del cuerpo hasta apoyar el hombro y la mejilla. La cadera se queda arriba. Suelta la espalda alta.'},
- {s:'nino',n:'Postura del niño',d:60,t:'Rodillas abiertas, la cadera hacia los talones, los brazos largos adelante y la frente en el mat. Respira hacia la espalda baja.'},
- {s:'esfinge',n:'Esfinge',d:45,t:'Boca abajo, codos debajo de los hombros. Sube el pecho sin apretar los glúteos, con el cuello largo.'},
- {s:'paloma',n:'Paloma',d:60,lado:1,t:'La rodilla de adelante hacia la muñeca y la pierna de atrás larga. Baja la cadera y, si puedes, apoya los antebrazos. Si molesta la rodilla, quédate más arriba.'},
- {s:'pinza',n:'Pinza sentado',d:60,t:'Piernas estiradas y juntas. Inclínate desde la cadera con la espalda larga; las manos llegan donde lleguen, sin rebotar.'},
- {s:'mariposa',n:'Mariposa',d:45,t:'Plantas de los pies juntas y rodillas abiertas. Toma los pies y deja caer el peso hacia adelante, sin empujar las rodillas.'},
- {s:'torsion',n:'Torsión acostado',d:45,lado:1,t:'Boca arriba, brazos en cruz. Deja caer las dos rodillas a un lado y mira al otro. Los hombros pesan en el suelo.'},
- {s:'rodillas-pecho',n:'Rodillas al pecho',d:45,t:'Abraza las rodillas y mécete suave de lado a lado, masajeando la espalda baja contra el suelo.'},
- {s:'suelta',n:'Suelta todo',d:60,t:'Brazos y piernas sueltos, palmas arriba, ojos cerrados. Deja que el suelo te sostenga.'},
+ {s:'respira',c:'Manos en la panza, respira lento',n:'Respira profundo',d:60,t:'Boca arriba, rodillas dobladas y las manos en la panza. Inhala por la nariz y siente cómo sube la panza; suelta el aire lento por la boca.'},
+ {s:'cuello',c:'Oreja al hombro, sin jalar',n:'Cuello al hombro',d:45,lado:1,t:'Sentado y alto. Lleva la oreja al hombro; la mano sobre la cabeza solo pesa, no jala. Deja caer el otro hombro.'},
+ {s:'hombro',c:'Abraza el brazo cruzado',n:'Brazo cruzado',d:40,lado:1,t:'Cruza el brazo estirado por delante del pecho y abrázalo con el otro. Los hombros, lejos de las orejas.'},
+ {s:'gato-vaca',c:'Redondea y hunde, muy lento',n:'Gato y vaca',d:60,t:'En cuatro apoyos. Al soltar el aire, redondea la espalda y mira al ombligo; al tomarlo, hunde la panza y mira al frente. Muy lento.'},
+ {s:'hilo-aguja',c:'Hombro y mejilla al mat',n:'Hilo en la aguja',d:45,lado:1,t:'Desde cuatro apoyos, pasa un brazo por debajo del cuerpo hasta apoyar el hombro y la mejilla. La cadera se queda arriba. Suelta la espalda alta.'},
+ {s:'nino',c:'Cadera hacia los talones',n:'Postura del niño',d:60,t:'Rodillas abiertas, la cadera hacia los talones, los brazos largos adelante y la frente en el mat. Respira hacia la espalda baja.'},
+ {s:'esfinge',c:'Codos bajo los hombros',n:'Esfinge',d:45,t:'Boca abajo, codos debajo de los hombros. Sube el pecho sin apretar los glúteos, con el cuello largo.'},
+ {s:'paloma',c:'Baja la cadera despacio',n:'Paloma',d:60,lado:1,t:'La rodilla de adelante hacia la muñeca y la pierna de atrás larga. Baja la cadera y, si puedes, apoya los antebrazos. Si molesta la rodilla, quédate más arriba.'},
+ {s:'pinza',c:'Espalda larga, sin rebotar',n:'Pinza sentado',d:60,t:'Piernas estiradas y juntas. Inclínate desde la cadera con la espalda larga; las manos llegan donde lleguen, sin rebotar.'},
+ {s:'mariposa',c:'Plantas juntas, sin empujar',n:'Mariposa',d:45,t:'Plantas de los pies juntas y rodillas abiertas. Toma los pies y deja caer el peso hacia adelante, sin empujar las rodillas.'},
+ {s:'torsion',c:'Rodillas a un lado',n:'Torsión acostado',d:45,lado:1,t:'Boca arriba, brazos en cruz. Deja caer las dos rodillas a un lado y mira al otro. Los hombros pesan en el suelo.'},
+ {s:'rodillas-pecho',c:'Mécete suave',n:'Rodillas al pecho',d:45,t:'Abraza las rodillas y mécete suave de lado a lado, masajeando la espalda baja contra el suelo.'},
+ {s:'suelta',c:'Ojos cerrados, todo suelto',n:'Suelta todo',d:60,t:'Brazos y piernas sueltos, palmas arriba, ojos cerrados. Deja que el suelo te sostenga.'},
 ];
 const CALM=['Inhala profundo por la nariz… y al soltar el aire, cede un poquito más.','Relaja la mandíbula, la frente y los hombros.','Sin dolor: busca una tensión agradable, nunca un tirón.','Cada vez que sueltas el aire, el cuerpo se afloja solo.','Respira lento. No hay apuro.'];
 const str={on:false,i:0,side:0,ph:'',t0:0,dur:0,paused:false,pauseAt:0,next:0,cue:0};
@@ -1055,7 +1059,7 @@ function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
  $('#str').classList.add('done');mu($('#strMu'),G.descansa);$('#strMu').classList.remove('flip');
  $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
- $('#strTxt').textContent='Levántate despacio, de costado, y toma agua.';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
+ $('#strTxt').textContent='Levántate despacio';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
  $('#strProg').innerHTML=STRETCH.map(()=>'<i class="on"></i>').join('');
  [523,659,784].forEach((f,i)=>tone(f,i*.25,.9,'sine',.14));
  SND.final();say('Listo. Levántate despacio, de costado, y toma agua.');
@@ -1068,7 +1072,7 @@ function strRender(){
  mu($('#strMu'),'st/'+x.s);$('#strMu').classList.toggle('flip',str.side===1);
  $('#strProg').innerHTML=STRETCH.map((_,j)=>`<i class="${j<str.i?'on':j===str.i?'half':''}"></i>`).join('');
  $('#strChip').innerHTML=`${I.leafc} `+(str.paused?'En pausa':`${str.i+1} de ${n}`+(x.lado?` · ${str.side?'segundo':'primer'} lado`:''));
- $('#strName').textContent=x.n;$('#strTxt').textContent=x.t;
+ $('#strName').textContent=x.n;$('#strTxt').textContent=x.c;
  $('#strPrev').disabled=str.i===0;$('#strNext').textContent='Siguiente';$('#strPause').hidden=false;
  strPaint();
 }
@@ -1086,8 +1090,8 @@ setInterval(()=>{
 
 function renderHist(){
  const done=doneDays(),n=done.length,next=n+1;
- $('#dSub').textContent=(n?`Llevas ${n===1?'1 día':n+' días'}. `:'')+`Te toca el Día ${next}: ${PLAN[keyOfDay(next)].t}.`;
- $('#addBtn').textContent=`Ya hice el Día ${next} sin la app`;
+ $('#dSub').textContent=`Te toca el Día ${next}: ${PLAN[keyOfDay(next)].t}`;
+ $('#addBtn').textContent=`Ya hice el Día ${next}`;
  $('#hist').innerHTML=done.map((s,i)=>[s,i+1]).reverse().map(([s,d])=>{
   const names=[...new Set(s.sets.map(x=>x.ex))];
   const rows=names.map(nm=>{const v=[];for(const x of s.sets)if(x.ex===nm)v[x.i]=x.v+(x.auto?'*':'');return`<div><span>${esc(nm)}</span><em>${esc(v.map(x=>x??'–').join(' · '))}</em></div>`}).join('');
