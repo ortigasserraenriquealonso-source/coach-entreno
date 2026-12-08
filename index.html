@@ -140,6 +140,21 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .bleed .bar{left:24px;right:24px;bottom:8px;height:8px;z-index:2}
 .bleed .cd{top:auto;bottom:28px;right:24px}
 .bleed h2,.bleed .sub,.bleed .note{text-align:center}
+/* Pausa B: el muñeco con su jugo, la nube y tres iconos en fila */
+#run .nube{display:none}
+#run.paused .nube{display:grid;position:absolute;z-index:2;left:50%;top:calc(50% - 262px);width:212px;height:106px;margin-left:-44px;transform:rotate(-2deg);place-items:center;text-align:center;filter:drop-shadow(0 10px 14px rgba(46,42,59,.16));pointer-events:none}
+#run .nube svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#run .nube span{position:relative;font-weight:900;font-size:22px;color:var(--ink);line-height:1.08;margin-top:-10px}
+#run.paused #rChip,#run.paused #rName,#run.paused #rInfo,#run.paused .bar,#run.paused .cd{display:none}
+#run.paused .mu img{transform:scale(1.14);transform-origin:50% 42%;-webkit-mask-image:none;mask-image:none}
+#run.paused .stage{position:relative}
+.btns.r3{flex-direction:row;align-items:flex-end;justify-content:space-between;padding:0 4px 6px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--ink);width:84px}
+.rb i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.78)}
+.rb i svg{width:26px;height:26px;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rb.big{width:110px;font-size:16px;font-weight:900}
+.rb.big i{width:96px;height:96px;background:var(--ink);box-shadow:0 14px 24px -10px rgba(46,42,59,.55)}
+.rb.big i svg{width:40px;height:40px;fill:var(--cream);stroke:var(--cream);stroke-width:1.2}
 .goal{display:flex;flex-direction:column;align-items:center;flex:none}
 .goal .big{line-height:.95}
 .goal .u{font-size:18px;font-weight:800;color:var(--mute);margin-top:6px;text-align:center}
@@ -242,7 +257,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="pills">
     <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
     <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
-    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Cómo te habla y si te escucha</span></div></button>
+    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Sonidos, voz y si te escucha</span></div></button>
   </div>
   <div style="height:20px;flex:none"></div>
 </section>
@@ -329,6 +344,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Voz y micrófono</h2>
   <div class="card">
+    <label class="ck"><input type="checkbox" id="sVoz"> Que el entrenador hable (si no, solo sonidos)</label>
     <label class="f">Voz<select id="sVoice"></select></label>
     <label class="f">Velocidad de la voz<input type="range" id="sRate" min="0.8" max="1.3" step="0.05"></label>
     <label class="f">Segundos para decir cuántas<select id="sAsk"><option>6</option><option>8</option><option>10</option><option>15</option></select></label>
@@ -337,7 +353,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
     <label class="ck"><input type="checkbox" id="sMic"> Escucharme por el micrófono</label>
     <p class="sub" id="micnote"></p>
   </div>
-  <div class="btns"><button class="btn s" id="testBtn">Probar la voz</button><button class="btn s" id="micTestBtn">Probar el micrófono</button></div>
+  <div class="btns"><button class="btn s" id="testBtn">Probar los sonidos</button><button class="btn s" id="micTestBtn">Probar el micrófono</button></div>
   <p class="sub center" id="micTestOut"></p>
   <div style="height:24px;flex:none"></div>
 </section>
@@ -346,7 +362,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="run" class="scr bleed" role="application" aria-label="Entrenamiento en curso">
   <div class="top"><button class="ib" id="pauseBtn" aria-label="Pausa"></button><div class="prog" id="prog"></div><button class="ib" id="micPill" aria-label="Micrófono"><span class="vh" id="micTxt"></span></button></div>
   <span class="chip c" id="rChip"></span>
-  <div class="stage" id="rStage"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div></div>
+  <div class="stage" id="rStage"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div><div class="nube" aria-hidden="true"><svg viewBox="0 0 240 124" preserveAspectRatio="none"><g fill="#fff"><rect x="16" y="26" width="208" height="64" rx="32"/><circle cx="64" cy="38" r="26"/><circle cx="118" cy="30" r="28"/><circle cx="172" cy="36" r="27"/><circle cx="60" cy="78" r="22"/><circle cx="118" cy="82" r="24"/><circle cx="176" cy="78" r="22"/><circle cx="118" cy="106" r="9"/><circle cx="110" cy="121" r="5"/></g></svg><span>Dame fuerza,<br>Señor</span></div></div>
   <h2 id="rName"></h2>
   <div id="rInfo"></div>
   <p class="heard" id="rHeard"></p>
@@ -387,6 +403,9 @@ const I={
  leaf:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></svg>',
  close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  leafc:'<svg viewBox="0 0 20 20"><path d="M4 16c0-7 4-11 12-12-1 8-5 12-12 12z" fill="#3FB98A"/></svg>',
+ flag:'<svg viewBox="0 0 24 24"><path d="M6 21V4"/><path d="M6 5h11l-2.5 4 2.5 4H6"/></svg>',
+ skip:'<svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z"/><path d="M19 5v14"/></svg>',
+ go:'<svg viewBox="0 0 24 24"><path d="M7 4.5l12 7.5-12 7.5z"/></svg>',
  star:'<svg viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#F57FAA"/></svg>',
 };
 document.querySelectorAll('.ib.back,.ib.up').forEach(b=>b.innerHTML=I.back);document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=I[b.dataset.i]);
@@ -403,7 +422,7 @@ function view(v,t){document.body.dataset.view=v;if(t)theme(t)}
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5'};
+const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/6'};
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp`);
 const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
@@ -437,7 +456,11 @@ function preload(keys){for(const k of keys)for(const s of srcsOf(k)){const m=new
 
 /* ---------- Sonidos de estado (aprobados en la lámina 11) ---------- */
 let AC=null;
-function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(_){AC=null}}
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();loadSfx()}catch(_){AC=null}}
+/* Sonidos sutiles en Do mayor (banco earshot, nivelados): reemplazan a la voz. Si un archivo no carga, suena el tono de respaldo. */
+const SFX={},SFXN=['empieza','termina','anotado','paso','aviso','cuenta','pausa','final'];let sfxOn=false;
+function loadSfx(){if(!AC||sfxOn)return;sfxOn=true;SFXN.forEach(n=>fetch(`sonidos/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(buf=>{SFX[n]=buf}).catch(()=>{}))}
+function play(n,t0=0){const b=SFX[n];if(!AC||!b)return false;try{const x=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;x.buffer=b;x.connect(g).connect(AC.destination);x.start(AC.currentTime+t0);return true}catch(_){return false}}
 function tone(f,t0,dur,type='sine',vol=.25,f2){
  if(!AC)return;try{
  const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();
@@ -446,12 +469,14 @@ function tone(f,t0,dur,type='sine',vol=.25,f2){
  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(_){}
 }
 const SND={
- cuenta:()=>{[0,1,2].forEach(i=>tone(880,i*.9,.12,'sine',.22))},
- empieza:()=>{tone(784,0,.16,'triangle',.3);tone(1175,.12,.34,'triangle',.3)},
- termina:()=>{tone(1047,0,.18,'triangle',.28);tone(659,.16,.4,'triangle',.28)},
- anotado:()=>{tone(660,0,.09,'sine',.25,990);tone(1320,.07,.18,'sine',.12)},
- aviso:()=>{tone(988,0,.1,'sine',.2);tone(988,.2,.1,'sine',.2)},
- final:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,i===3?.6:.18,'triangle',.26))},
+ cuenta:()=>{[0,1,2].forEach(i=>play('cuenta',i)||tone(784,i,.1,'sine',.18))},
+ empieza:()=>play('empieza')||(tone(784,0,.16,'triangle',.3),tone(1175,.12,.34,'triangle',.3)),
+ termina:()=>play('termina')||(tone(1047,0,.18,'triangle',.28),tone(659,.16,.4,'triangle',.28)),
+ anotado:()=>play('anotado')||(tone(660,0,.09,'sine',.25,990),tone(1320,.07,.18,'sine',.12)),
+ paso:()=>play('paso')||tone(392,0,.3,'triangle',.24),
+ aviso:()=>play('aviso')||(tone(988,0,.1,'sine',.2),tone(988,.2,.1,'sine',.2)),
+ pausa:()=>play('pausa')||tone(523,0,.2,'sine',.2,392),
+ final:()=>play('final')||[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,i===3?.6:.18,'triangle',.26)),
 };
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 
@@ -499,7 +524,7 @@ const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Cír
 
 /* ---------- Estado guardado ---------- */
 const KEY='coachEntreno.v1';
-let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',mic:true,micAsked:false,notes:{},sessions:[],u:0};
+let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',voz:false,mic:true,micAsked:false,notes:{},sessions:[],u:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(_){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 let DB=null,chain=Promise.resolve();
@@ -571,7 +596,7 @@ function pickVoice(){
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(text,queue){
  return new Promise(res=>{
-  if(!('speechSynthesis' in window)){res();return}
+  if(!S.voz||!('speechSynthesis' in window)){res();return}
   if(!queue)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
   if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='es-MX';
@@ -660,12 +685,12 @@ function startSession(key,resume){
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,t0:Date.now(),t1:0,low,sets:[],k:0};
  Object.assign(run,{active:true,sess,q:buildQueue(key,p,sess.low,sess.id),k:resume?Math.min(sess.k,999):0,paused:false});
  if(run.k>=run.q.length)run.k=run.q.length-1;
- preload([...WK,G.escucha,G.descansa,G.duerme,G.celebra,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
+ preload([...WK,G.escucha,G.descansa,G.jugo,G.celebra,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
  keepAwake();startMic();
  const nEx=PLAN[key].ex.length;
- if(resume){say(`Retomamos ${PLAN[key].t}. `+stepText(cur(),true));setPhase('ready',{dur:15,cues:[{at:3,fn:countIn}],onEnd:startWork});return}
- saveSession(sess);
+ if(resume){SND.empieza();say(`Retomamos ${PLAN[key].t}. `+stepText(cur(),true));setPhase('ready',{dur:15,cues:[{at:3,fn:countIn}],onEnd:startWork});return}
+ saveSession(sess);SND.empieza();
  say(`Hoy toca ${PLAN[key].t}, ${PLAN[key].s}. ${p.t.replace('·',',')}. ${run.q.length} series en ${nEx} ejercicios. ${p.rir}${sess.low?' Dormiste poco: una serie menos.':''} Empezamos a calentar. ${WARM[0][0]}.`);
  warmStep(0,true);
 }
@@ -673,10 +698,10 @@ function warmStep(i,first){
  run.warm=i;
  if(i>=WARM.length)return toReady();
  const [t,d,sh]=WARM[i];
- if(!first)say(i===WARM.length-1?`${t}. Lo primero: `+stepText(run.q[0],true):t);
+ if(!first){SND.paso();say(i===WARM.length-1?`${t}. Lo primero: `+stepText(run.q[0],true):t)}
  setPhase('warm',{dur:d+(first?10:0),label:sh,onEnd:()=>warmStep(i+1)});
 }
-function skipWarm(){run.cues=[];run.onEnd=null;run.warm=WARM.length;say('Saltamos el calentamiento. Lo primero: '+stepText(run.q[0],true));setPhase('ready',{dur:14,cues:[{at:3,fn:countIn}],onEnd:startWork})}
+function skipWarm(){run.cues=[];run.onEnd=null;run.warm=WARM.length;SND.paso();say('Saltamos el calentamiento. Lo primero: '+stepText(run.q[0],true));setPhase('ready',{dur:14,cues:[{at:3,fn:countIn}],onEnd:startWork})}
 function toReady(){setPhase('ready',{dur:8,cues:[{at:3,fn:countIn}],onEnd:startWork})}
 function startWork(){
  const st=cur();run.touched=false;SND.empieza();
@@ -685,12 +710,13 @@ function startWork(){
 }
 function hold(){
  const st=cur(),T=st.target;
- setPhase('hold',{dur:T,label:st.ex.lado?(run.side?'segundo lado':'primer lado'):'aguanta',cues:[T>=30&&{at:Math.round(T/2),fn:()=>say('Mitad.')},{at:10,fn:()=>say('Diez.')},{at:3,fn:()=>say('Tres, dos, uno.')}],
-  onEnd:()=>{SND.termina();if(st.ex.lado&&run.side===0){run.side=1;say('Tiempo. Cambia de lado.');setPhase('switch',{dur:6,label:'cambia de lado',cues:[{at:2,fn:()=>say('Vamos.')}],onEnd:hold})}else{record(T,false,'Tiempo. ')}}});
+ setPhase('hold',{dur:T,label:st.ex.lado?(run.side?'segundo lado':'primer lado'):'aguanta',cues:[T>=30&&{at:Math.round(T/2),fn:()=>{SND.aviso();say('Mitad.')}},{at:10,fn:()=>{SND.aviso();say('Diez.')}},{at:3,fn:()=>{SND.cuenta();say('Tres, dos, uno.')}}].filter(Boolean),
+  onEnd:()=>{SND.termina();if(st.ex.lado&&run.side===0){run.side=1;say('Tiempo. Cambia de lado.');setPhase('switch',{dur:6,label:'cambia de lado',cues:[{at:3,fn:countIn}],onEnd:()=>{SND.empieza();hold()}})}else{record(T,false,'Tiempo. ')}}});
 }
 function endWork(v){
  const st=cur();
  if(v!=null)return record(v,false);
+ SND.termina();
  run.askVal=st.target??lastVal(st)??10;run.touched=false;
  const listen=mic.on,last=run.k>=run.q.length-1;
  /* El descanso de la serie corre desde ya: la pregunta dura todo el descanso y, al responder, sigue con el tiempo que queda.
@@ -720,7 +746,7 @@ function record(v,auto,pre='',ended){
 }
 function restCues(st){
  const nx=run.q[run.k+1],full=isFull(run.k+1),d=st.rest,at=Math.min(full?18:10,d-2);
- return[d>=60&&{at:30,fn:()=>say('Treinta segundos.')},{at,fn:()=>say(stepText(nx,full),true)},{at:3,fn:countIn}];
+ return[d>=60&&{at:30,fn:()=>{SND.aviso();say('Treinta segundos.')}},{at,fn:()=>say(stepText(nx,full),true)},{at:3,fn:countIn}];
 }
 function startRest(conf,ended){
  const st=cur(),label=st.partner&&st.rest<=15?'cambia de ejercicio':'descanso',onEnd=()=>{run.k++;startWork()};
@@ -738,16 +764,16 @@ function skipRest(){run.cues.forEach(c=>c.done=true);say('Vamos.');run.k++;start
 function skipExercise(){
  const ei=cur().ei;let k=run.k;while(k<run.q.length&&run.q[k].ei===ei)k++;
  if(k>=run.q.length)return finish(false,'');
- run.k=k;run.sess.k=k;saveSession(run.sess);
+ run.k=k;run.sess.k=k;saveSession(run.sess);SND.paso();
  say('Saltamos. '+stepText(cur(),true));
  setPhase('ready',{dur:14,cues:[{at:3,fn:countIn}],onEnd:startWork});
 }
 function correctLast(v){
  const st=cur(),x=run.sess.sets.find(s=>s.ex===st.ex.n&&s.i===st.i);if(!x)return;
- x.v=v;x.auto=false;saveSession(run.sess);say(`Corregido: ${v}.`);render();
+ x.v=v;x.auto=false;saveSession(run.sess);SND.anotado();say(`Corregido: ${v}.`);render();
 }
-function pause(){if(run.paused)return;run.paused=true;run.pauseAt=now();try{speechSynthesis.cancel()}catch(_){}say('Pausa. Di sigue cuando quieras.');render()}
-function resume(){if(!run.paused)return;run.t0+=now()-run.pauseAt;run.paused=false;say('Seguimos.');render()}
+function pause(){if(run.paused)return;run.paused=true;run.pauseAt=now();try{speechSynthesis.cancel()}catch(_){}SND.pausa();say('Pausa. Di sigue cuando quieras.');render()}
+function resume(){if(!run.paused)return;run.t0+=now()-run.pauseAt;run.paused=false;SND.empieza();say('Seguimos.');render()}
 function repeatInfo(){const st=cur();say(run.phase==='rest'?`Quedan ${Math.ceil(remaining())} segundos. Sigue: `+stepText(run.q[run.k+1]||st,true):stepText(st,true))}
 
 function finish(manual,conf){
@@ -833,15 +859,14 @@ function render(){
  if(p!=='ask')askMore=false;
  const nEx=PLAN[run.sess.key].ex.length,ei=run.phase==='warm'?-1:st.ei;
  $('#prog').innerHTML=Array.from({length:nEx},(_,i)=>`<i class="${i<ei||(i===ei&&run.phase==='rest'&&!run.q[run.k+1])?'on':i===ei?'half':''}"></i>`).join('');
- $('#pauseBtn').setAttribute('aria-label',run.paused?'Seguir':'Pausa');
+ $('#pauseBtn').setAttribute('aria-label',run.paused?'Seguir':'Pausa');$('#pauseBtn').innerHTML=run.paused?I.go:I.pause;
  const nm=$('#rName'),info=$('#rInfo'),btns=$('#rBtns'),hint=$('#rHint'),chip=$('#rChip');
  nm.className='';hint.textContent='';hint.onclick=null;btns.className='btns';
  const mE=$('#rMu');
  let chipH='',nameT='',infoH='',btnH='';
  if(p==='paused'){
-  mu(mE,G.duerme);chipH=`${I.moon} En pausa`;nameT='Descansa un momento';
-  infoH='<p class="sub">Di «sigue» o toca el botón cuando quieras.</p>';
-  btnH='<button class="btn p" data-a="resume">Seguir</button><button class="btn s" data-a="skipEx">Saltar ejercicio</button><button class="btn s" data-a="end">Terminar entrenamiento</button>';
+  mu(mE,G.jugo);btns.className='btns r3';
+  btnH=`<button class="rb" data-a="end" aria-label="Terminar entrenamiento"><i>${I.flag}</i>Terminar</button><button class="rb big" data-a="resume"><i>${I.go}</i>Seguir</button><button class="rb" data-a="skipEx" aria-label="Saltar ejercicio"><i>${I.skip}</i>Saltar</button>`;
  }else if(p==='warm'){
   mu(mE,WK[run.warm]||'ex/calentamiento');chipH=`${I.sun} Calentamiento · ${run.warm+1} de ${WARM.length}`;nameT=run.label;nm.className='center';
   const nx=WARM[run.warm+1];
@@ -973,7 +998,7 @@ const sRem=()=>str.dur-sEl();
 const soft=up=>{tone(up?523:659,0,.5,'sine',.16);tone(up?659:523,.22,.8,'sine',.12)};
 function strPhase(ph,dur){Object.assign(str,{ph,t0:now(),dur,paused:false,next:ph==='hold'?14:1e9});strRender()}
 function strStart(){unlockAudio();Object.assign(str,{on:true,i:0,side:0,cue:0});keepAwake();preload(STRETCH.map(x=>'st/'+x.s));$('#str').classList.remove('done');view('str','menta');strPrep()}
-function strPrep(){const x=STRETCH[str.i];$('#strMu')._key=null;strPhase('prep',str.side?7:Math.max(9,Math.ceil(x.t.length/13)));say(str.side?'Cambia de lado. Entra despacio.':`${x.n}. ${x.t}`)}
+function strPrep(){const x=STRETCH[str.i];$('#strMu')._key=null;strPhase('prep',str.side?7:Math.max(9,Math.ceil(x.t.length/13)));SND.paso();say(str.side?'Cambia de lado. Entra despacio.':`${x.n}. ${x.t}`)}
 function strGo(i){if(!str.on)return;str.side=0;if(i>=STRETCH.length){strDone();return}str.i=Math.max(0,i);strPrep()}
 function strAdvance(){
  const x=STRETCH[str.i];
@@ -987,7 +1012,7 @@ function strDone(){
  $('#strTxt').textContent='Levántate despacio, de costado, y toma agua.';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
  $('#strProg').innerHTML=STRETCH.map(()=>'<i class="on"></i>').join('');
  [523,659,784].forEach((f,i)=>tone(f,i*.25,.9,'sine',.14));
- say('Listo. Levántate despacio, de costado, y toma agua.');
+ SND.final();say('Listo. Levántate despacio, de costado, y toma agua.');
 }
 function strStop(){str.on=false;str.paused=false;speechSynthesis.cancel&&speechSynthesis.cancel();releaseAwake();view('estira','menta')}
 function strPause(on){if(!str.on)return;if(on){str.paused=true;str.pauseAt=now();speechSynthesis.cancel&&speechSynthesis.cancel()}else{str.t0+=now()-str.pauseAt;str.paused=false}$('#strPause').innerHTML=on?I.play.replace('fill="#FF7A59"','fill="#2E2A3B"'):I.pause;$('#strPause').setAttribute('aria-label',on?'Seguir':'Pausa');strRender()}
@@ -1107,7 +1132,8 @@ $('#sMic').addEventListener('change',e=>{S.mic=e.target.checked;S.micAsked=true;
 $('#sVoice').addEventListener('change',e=>{S.voice=e.target.value;saveSettings();pickVoice()});
 $('#micTestBtn').addEventListener('click',()=>{const o=$('#micTestOut');if(!micAvailable()){o.textContent='Aquí no hay micrófono disponible.';return}micTest=true;o.textContent='Escuchando… di un número, por ejemplo «doce».';startMic();setTimeout(()=>{if(micTest){micTest=false;stopMic();o.textContent='No te escuché. Revisa el permiso del micrófono de Safari (aA › Ajustes del sitio web).'}},10000)});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
-$('#testBtn').addEventListener('click',()=>{unlockAudio();SND.empieza();say('Fondos en aros. Serie uno de cuatro. Meta: ocho. Tres, dos, uno, vamos.')});
+$('#testBtn').addEventListener('click',()=>{unlockAudio();const q=['cuenta','empieza','termina','anotado','paso','aviso','pausa','final'];let i=0;const nx=()=>{if(i>=q.length)return;SND[q[i]]();i++;setTimeout(nx,q[i-1]==='cuenta'?3000:1100)};setTimeout(nx,250);say('Fondos en aros. Serie uno de cuatro. Meta: ocho.')});
+$('#sVoz').checked=S.voz;$('#sVoz').addEventListener('change',e=>{S.voz=e.target.checked;saveSettings();if(!S.voz)try{speechSynthesis.cancel()}catch(_){}});
 
 renderHome();
 
@@ -1126,7 +1152,7 @@ if(inArtifact){
    if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},u:x.u})}}
    for(const d of c.docs){const s=d.data();if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push({...s,sets:[...s.sets]});else if((s.del&&!S.sessions[i].del)||(s.sets.length>S.sessions[i].sets.length)||(s.t1&&!S.sessions[i].t1))S.sessions[i]={...s,sets:[...s.sets]}}
    for(const s of S.sessions)if(!c.docs.some(d=>d.id===s.id))dbSet('sesiones/'+s.id,s);
-   saveLocal();$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
+   saveLocal();$('#sVoz').checked=S.voz;$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
    if(!run.active)renderHome();
   }catch(_){}
  }).catch(()=>{});
