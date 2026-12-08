@@ -36,7 +36,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .scr{position:fixed;inset:0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
   padding:max(14px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,var(--c2) 0%,color-mix(in srgb,var(--c1) 50%,var(--c2)) 100%);overflow:hidden}
-body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=lib] #lib,body[data-view=exScr] #exScr,body[data-view=estira] #estira,body[data-view=str] #str,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run{display:flex}
+body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=lib] #lib,body[data-view=exScr] #exScr,body[data-view=estira] #estira,body[data-view=str] #str,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run,body[data-view=cuerpo] #cuerpo,body[data-view=copia] #copia{display:flex}
 
 .top{display:flex;align-items:center;gap:14px;height:48px;flex:none}
 .ib{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;position:relative}
@@ -219,6 +219,16 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .f input,.f select{min-height:48px;font-size:16px;padding:8px 12px;border-radius:14px;border:0;background:var(--c2);color:var(--ink);font-weight:700}
 .ck{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:18px;font-weight:800}
 .ck input{width:24px;height:24px;accent-color:var(--ink)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tri .f{font-size:14px}
+.tri input{min-width:0;width:100%;font-size:20px;font-weight:900;text-align:center}
+.chart{padding:16px 14px 10px}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font:800 12px Nunito,system-ui;fill:var(--mute)}
+.mrow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.8);border-radius:20px;padding:12px 8px 12px 20px}
+.mrow b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.mrow span{flex:1;font-size:15px;font-weight:700;color:var(--mute)}
+.mrow button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:20px;font-weight:800}
 .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:22px;background:rgba(255,255,255,.85);font-weight:800;font-size:15px}
 
 /* Final */
@@ -295,8 +305,10 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="pills">
     <button class="pill" data-go="lib" style="--pc:#D7ECFF"><span class="ic" data-i="list"></span><div><b>Lo que sigue</b><span id="mNext"></span></div></button>
     <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
+    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Tu cuerpo</b><span id="mBody"></span></div></button>
     <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
     <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Sonidos, voz y si te escucha</span></div></button>
+    <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Tu copia</b><span id="mCopy"></span></div></button>
   </div>
   <div style="height:20px;flex:none"></div>
 </section>
@@ -309,6 +321,39 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="btns"><button class="btn s" id="addBtn"></button></div>
   <div class="days" id="hist"></div>
   <p class="note center" id="autoNote" style="margin-top:12px">* número que anoté solo porque no te escuché.</p>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Tu cuerpo: peso, cintura y altura -->
+<section id="cuerpo" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl">Tu cuerpo</h2>
+  <p class="sub" id="bSub"></p>
+  <div class="card">
+    <div class="tri">
+      <label class="f">Peso, kg<input id="bKg" type="text" inputmode="decimal" autocomplete="off" placeholder="72,5"></label>
+      <label class="f">Cintura, cm<input id="bCm" type="text" inputmode="decimal" autocomplete="off" placeholder="84"></label>
+      <label class="f">Altura, cm<input id="bAlt" type="text" inputmode="decimal" autocomplete="off" placeholder="172"></label>
+    </div>
+    <div class="btns"><button class="btn p" id="bSave">Anotar hoy</button></div>
+  </div>
+  <div class="card chart" id="bChart" hidden></div>
+  <div class="days" id="bList"></div>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Tu copia: guardarla fuera del teléfono -->
+<section id="copia" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl">Tu copia</h2>
+  <p class="sub" id="cSub"></p>
+  <div class="btns"><button class="btn p" id="cSave">Guardar copia</button><button class="btn s" id="cLoad">Recuperar una copia</button></div>
+  <input type="file" id="cFile" accept=".json,application/json,text/plain" hidden>
+  <p class="sub center" id="cOut"></p>
+  <div class="card">
+    <p class="sub">Al guardar, elige <b>Guardar en Archivos › iCloud Drive</b>. Ahí queda aunque borres la app o cambies de iPhone, y no cuesta nada.</p>
+    <p class="sub">Si algún día se borra, entra aquí, toca <b>Recuperar una copia</b> y elige el archivo.</p>
+  </div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -432,6 +477,8 @@ const I={
  glass:'<svg viewBox="0 0 20 20"><path d="M5 2.5h10M5 17.5h10M6 2.5c0 4 8 4 8 7.5s-8 3.5-8 7.5M14 2.5c0 4-8 4-8 7.5s8 3.5 8 7.5" stroke="#4E95E0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
  check:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#3FB98A"/><path d="M6 10.5l2.6 2.6L14 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  moon:'<svg viewBox="0 0 20 20"><path d="M15.5 12.5A6.5 6.5 0 017.5 4.5a6.5 6.5 0 108 8z" fill="#7C748A"/></svg>',
+ body:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10.5a3.5 3.5 0 0 1 7 0"/><path d="M12 10.5l1.6-1.6"/></svg>',
+ save:'<svg viewBox="0 0 24 24"><path d="M12 4v10M8 10.5l4 4 4-4"/><path d="M5 15.5V19h14v-3.5"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
  list:'<svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg>',
  talk:'<svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3v-3H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>',
@@ -571,12 +618,12 @@ const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Cír
 
 /* ---------- Estado guardado ---------- */
 const KEY='coachEntreno.v1';
-let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',voz:false,mic:true,micAsked:false,notes:{},sessions:[],u:0};
+let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',voz:false,mic:true,micAsked:false,notes:{},sessions:[],body:[],alt:0,backup:0,u:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(_){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 let DB=null,chain=Promise.resolve();
 const dbSet=(p,o)=>{if(!DB)return;chain=chain.then(()=>DB.doc(p).set(JSON.parse(JSON.stringify(o)))).catch(()=>{})};
-const saveSettings=()=>{S.u=Date.now();saveLocal();dbSet('ajustes/main',{start:S.start,rate:S.rate,ask:S.ask,voice:S.voice,mic:S.mic,micAsked:S.micAsked,notes:S.notes,u:S.u})};
+const saveSettings=()=>{S.u=Date.now();saveLocal();dbSet('ajustes/main',{start:S.start,rate:S.rate,ask:S.ask,voice:S.voice,mic:S.mic,micAsked:S.micAsked,notes:S.notes,body:S.body,alt:S.alt,u:S.u})};
 const saveSession=s=>{const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push(s);else S.sessions[i]=s;saveLocal();dbSet('sesiones/'+s.id,s)};
 let lowSleep=false;
 
@@ -997,6 +1044,8 @@ function renderHome(){
 function renderMore(p,k,info){
  if(k)$('#mNext').textContent=`${PLAN[k].t} · ${info}`;
  const n=doneDays().length;
+ const b=bodyList(),lb=b[b.length-1];$('#mBody').textContent=lb?[lb.kg&&num(lb.kg)+' kg',lb.cm&&num(lb.cm)+' cm de cintura'].filter(Boolean).join(' · '):'Peso, cintura y altura';
+ $('#mCopy').textContent=copyAge();
  $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
   renderHist();
 }
@@ -1110,13 +1159,77 @@ function histText(){
  }).join('\n\n');
 }
 
+/* ---------- Tu cuerpo ---------- */
+const num=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const readNum=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)&&v>0?v:0};
+const bodyList=()=>(S.body||[]).filter(x=>!x.del).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+function renderBody(){
+ const b=bodyList(),f=b.find(x=>x.kg),l=[...b].reverse().find(x=>x.kg),lc=[...b].reverse().find(x=>x.cm);
+ $('#bAlt').value=S.alt?num(S.alt):'';$('#bKg').value='';$('#bCm').value='';
+ $('#bKg').placeholder=l?num(l.kg):'72,5';$('#bCm').placeholder=lc?num(lc.cm):'84';
+ let t='Anota tu peso una vez por semana, en ayunas.';
+ if(l){const d=f&&f!==l?l.kg-f.kg:0,imc=S.alt?l.kg/Math.pow(S.alt/100,2):0;
+  t=[num(l.kg)+' kg',d?(d>0?'+':'−')+num(Math.abs(d))+' kg':'',imc?'IMC '+num(imc):''].filter(Boolean).join(' · ')}
+ $('#bSub').textContent=t;
+ const pts=b.filter(x=>x.kg),c=$('#bChart');c.hidden=pts.length<2;
+ if(pts.length>1){const W=320,H=110,P=10,ys=pts.map(x=>x.kg),lo=Math.min(...ys),hi=Math.max(...ys),r=Math.max(hi-lo,1);
+  const xy=pts.map((x,i)=>[P+i*(W-2*P)/(pts.length-1),P+8+(hi-x.kg)/r*(H-2*P-16)]);
+  c.innerHTML=`<svg viewBox="0 0 ${W} ${H+18}"><polyline points="${xy.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3FB98A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#3FB98A"/>`).join('')}<text x="${P}" y="${H+14}">${dmy(pts[0].d).slice(0,5)}</text><text x="${W-P}" y="${H+14}" text-anchor="end">${dmy(pts[pts.length-1].d).slice(0,5)}</text></svg>`}
+ $('#bList').innerHTML=[...b].reverse().map(x=>`<div class="mrow"><b>${[x.kg&&num(x.kg)+' kg',x.cm&&num(x.cm)+' cm'].filter(Boolean).join(' · ')}</b><span>${DIAS[parseYmd(x.d).getDay()].slice(0,3)} ${dmy(x.d).slice(0,5)}</span><button data-bdel="${esc(x.id)}" aria-label="Borrar">×</button></div>`).join('');
+}
+$('#bSave').addEventListener('click',()=>{
+ const kg=readNum($('#bKg')),cm=readNum($('#bCm')),alt=readNum($('#bAlt'));
+ if(alt)S.alt=alt;
+ if(kg||cm){const d=ymd(new Date());S.body=S.body||[];const o=S.body.find(x=>x.d===d&&!x.del);
+  if(o){if(kg)o.kg=kg;if(cm)o.cm=cm}else S.body.push({id:d+'-'+Date.now().toString(36),d,kg,cm})}
+ saveSettings();renderBody();$('#bSave').textContent=kg||cm||alt?'Anotado':'Escribe un número';setTimeout(()=>$('#bSave').textContent='Anotar hoy',1600);
+});
+$('#bList').addEventListener('click',e=>{const id=e.target.closest('[data-bdel]')?.dataset.bdel;if(!id)return;const x=S.body.find(y=>y.id===id);if(x){x.del=1;saveSettings();renderBody()}});
+
+/* ---------- Tu copia ---------- */
+function copyAge(){
+ if(!S.backup)return'Guárdala fuera del teléfono';
+ const d=Math.floor((Date.now()-S.backup)/864e5);
+ return'Última: '+(d<1?'hoy':d===1?'ayer':'hace '+d+' días');
+}
+function renderCopy(){
+ const n=doneDays().length,m=bodyList().length;
+ const q=[n&&(n===1?'1 día':n+' días'),m&&(m===1?'1 medida':m+' medidas')].filter(Boolean).join(' y ');
+ $('#cSub').textContent=[S.backup&&copyAge(),q||'Aún no hay nada que guardar'].filter(Boolean).join(' · ');
+ $('#cOut').textContent='';
+}
+$('#cSave').addEventListener('click',async()=>{
+ const o=$('#cOut'),name=`pecoso-copia-${ymd(new Date())}.json`;
+ const data=JSON.stringify({app:'pecoso',v:1,fecha:new Date().toISOString(),S},null,1);
+ const file=new File([data],name,{type:'application/json'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia de Pecoso'})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  S.backup=Date.now();saveLocal();renderCopy();o.textContent='Listo. Tu copia quedó guardada.';
+ }catch(e){o.textContent=e&&e.name==='AbortError'?'No se guardó.':'No se pudo guardar. Prueba otra vez.'}
+});
+$('#cLoad').addEventListener('click',()=>$('#cFile').click());
+$('#cFile').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0],o=$('#cOut');e.target.value='';if(!f)return;
+ try{
+  const j=JSON.parse(await f.text()),x=j&&j.app==='pecoso'&&j.S;if(!x||!Array.isArray(x.sessions))throw 0;
+  let ns=0,nb=0;
+  for(const s of x.sessions){if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(y=>y.id===s.id);
+   if(i<0){S.sessions.push(s);ns++}else if(s.sets.length>S.sessions[i].sets.length||(s.t1&&!S.sessions[i].t1)){S.sessions[i]=s;ns++}}
+  S.body=S.body||[];for(const b of x.body||[]){if(b&&b.id&&!S.body.some(y=>y.id===b.id)){S.body.push(b);nb++}}
+  if(!S.alt&&x.alt)S.alt=x.alt;S.notes={...(x.notes||{}),...S.notes};if(x.start&&!doneDays().length)S.start=x.start;
+  saveSettings();for(const s of S.sessions)dbSet('sesiones/'+s.id,s);renderCopy();renderHome();
+  o.textContent=ns||nb?`Recuperé ${ns===1?'1 día':ns+' días'}${nb?` y ${nb===1?'1 medida':nb+' medidas'}`:''}.`:'Esa copia ya estaba completa aquí.';
+ }catch(_){o.textContent='Ese archivo no es una copia de Pecoso.'}
+});
+
 /* ---------- Eventos ---------- */
 function goHome(){renderHome();view('home','cielo')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
 $('#startBtn').addEventListener('click',()=>{unlockAudio();mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
-const THV={more:'cielo',lib:'cielo',planScr:'cielo',days:'durazno',cmds:'lila',set:'mante',estira:'menta'};
+const THV={more:'cielo',lib:'cielo',planScr:'cielo',days:'durazno',cmds:'lila',set:'mante',estira:'menta',cuerpo:'menta',copia:'rosa'};
 $('#moreBtn').addEventListener('click',()=>{renderHome();view('more',THV.more);$('#more').scrollTop=0});
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='estira'){mu($('#estMu'),'st/nino')}view(v,THV[v]);$('#'+v).scrollTop=0}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='cuerpo')renderBody();if(v==='copia')renderCopy();if(v==='estira'){mu($('#estMu'),'st/nino')}view(v,THV[v]);$('#'+v).scrollTop=0}));
 document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK);view(to,THV[to])}));
 $('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
 $('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila')});
@@ -1201,7 +1314,7 @@ if(inArtifact){
   if(!db)return;DB=db;
   try{
    const [a,c]=await Promise.all([db.doc('ajustes/main').get(),db.collection('sesiones').get()]);
-   if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},u:x.u})}}
+   if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},body:Array.isArray(x.body)?x.body:S.body,alt:x.alt||S.alt,u:x.u})}}
    for(const d of c.docs){const s=d.data();if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push({...s,sets:[...s.sets]});else if((s.del&&!S.sessions[i].del)||(s.sets.length>S.sessions[i].sets.length)||(s.t1&&!S.sessions[i].t1))S.sessions[i]={...s,sets:[...s.sets]}}
    for(const s of S.sessions)if(!c.docs.some(d=>d.id===s.id))dbSet('sesiones/'+s.id,s);
    saveLocal();$('#sVoz').checked=S.voz;$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
