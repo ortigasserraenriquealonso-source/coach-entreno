@@ -124,13 +124,39 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .day summary span{font-size:15px;font-weight:700;color:var(--mute)}
 .day .btn{height:56px;font-size:18px;margin:8px 0 16px;background:var(--c2)}
 .day .btn.warn{background:#FFC9DE}
-.opt .tag{flex:none;font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--cream)}
-.list div.pl{cursor:pointer}
-.list div.pl .chev{margin-left:2px}
 .mu.flip img{transform:scaleX(-1)}
 #str .bar{display:block}
 #str .cd{display:grid;width:auto;min-width:96px;height:64px;padding:0 16px;border-radius:32px;font-size:34px}
 #str.done .cd,#str.done .bar,#str.done #strPrev{display:none}
+/* Más: tarjetas ilustradas y filas pastel */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;flex:none}
+.pic{display:flex;flex-direction:column;text-align:left;gap:10px}
+.pic i{display:block;aspect-ratio:.78;border-radius:26px;overflow:hidden;background:var(--c1);box-shadow:0 14px 28px -16px rgba(46,42,59,.4)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.pic b{font-size:19px;font-weight:900;line-height:1.15;padding:0 4px}
+.pic span{font-size:14px;font-weight:700;color:var(--mute);padding:0 4px;margin-top:-6px}
+.pills{display:flex;flex-direction:column;gap:10px;margin-top:22px;flex:none}
+.pill{display:flex;align-items:center;gap:14px;padding:14px 18px 14px 14px;border-radius:24px;text-align:left;background:var(--pc)}
+.pill .ic{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center}
+.pill .ic svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pill b{display:block;font-size:18px;font-weight:900}
+.pill span{display:block;font-size:14px;font-weight:700;color:rgba(46,42,59,.6)}
+.pill>div{flex:1}
+/* Galerías */
+.gal{display:flex;flex-direction:column;gap:14px;margin-top:18px;flex:none}
+.wk{display:block;text-align:left;padding:12px 12px 16px;border-radius:28px;background:rgba(255,255,255,.7)}
+.wk .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wk .th img{width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:18px;display:block}
+.wk .tt{display:flex;align-items:center;gap:10px;margin:12px 6px 0}
+.wk .tt div{flex:1}
+.wk b{display:block;font-size:21px;font-weight:900}
+.wk .tt div span{display:block;font-size:15px;font-weight:700;color:var(--mute)}
+.tag{flex:none;font-size:13px;font-weight:900;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--cream)}
+.exg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:18px;flex:none}
+.exg button{display:flex;flex-direction:column;gap:8px;text-align:left}
+.exg img{width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:22px;display:block;box-shadow:0 12px 24px -16px rgba(46,42,59,.45)}
+.exg b{font-size:16px;font-weight:900;line-height:1.2;padding:0 4px}
+.exg span{font-size:14px;font-weight:800;color:var(--mute);padding:0 4px;margin-top:-4px;font-variant-numeric:tabular-nums}
 .card{background:rgba(255,255,255,.8);border-radius:24px;padding:4px 20px 20px;margin-top:16px}
 .card .sub{font-size:16px}
 .rows>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(46,42,59,.08);font-size:16px;font-weight:800}
@@ -143,7 +169,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .f input,.f select{min-height:48px;font-size:16px;padding:8px 12px;border-radius:14px;border:0;background:var(--c2);color:var(--ink);font-weight:700}
 .ck{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:18px;font-weight:800}
 .ck input{width:24px;height:24px;accent-color:var(--ink)}
-.mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:22px;background:var(--c2);font-weight:800;font-size:15px}
+.mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:22px;background:rgba(255,255,255,.85);font-weight:800;font-size:15px}
 
 /* Final */
 #donebox{display:none;flex-direction:column;min-height:100%}
@@ -194,13 +220,16 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="more" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Más</h2>
-  <div class="opts">
-    <button class="opt" data-go="days"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div><span data-i="chev"></span></button>
-    <button class="opt" data-go="lib"><span class="ic" data-i="list"></span><div><b>Todos los entrenos</b><span>Mira cómo se hace cada ejercicio</span></div><span data-i="chev"></span></button>
-    <button class="opt" data-go="estira"><span class="ic" data-i="leaf"></span><div><b>Estiramientos</b><span>17 min, profundos y relajantes</span></div><span data-i="chev"></span></button>
-    <button class="opt" data-go="cmds"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div><span data-i="chev"></span></button>
-    <button class="opt" data-go="set"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Cómo te habla y si te escucha</span></div><span data-i="chev"></span></button>
+  <div class="duo">
+    <button class="pic" data-go="lib"><i><img src="cuadros/dominadas-3.webp" alt=""></i><b>Todos los entrenos</b><span>5 rutinas</span></button>
+    <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
   </div>
+  <div class="pills">
+    <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
+    <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
+    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Cómo te habla y si te escucha</span></div></button>
+  </div>
+  <div style="height:20px;flex:none"></div>
 </section>
 
 <!-- Tus días: borrar o agregar -->
@@ -218,8 +247,8 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="lib" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Todos los entrenos</h2>
-  <p class="sub">Toca uno y luego un ejercicio para ver cómo se hace.</p>
-  <div class="opts" id="libList"></div>
+  <p class="sub">Toca uno para ver sus ejercicios.</p>
+  <div class="gal" id="libList"></div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -228,7 +257,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib up" data-to="lib" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl" id="listTitle"></h2>
   <p class="sub" id="planSub"></p>
-  <div class="list" id="planList"></div>
+  <div class="exg" id="planList"></div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -861,8 +890,9 @@ const partsOf=k=>PLAN[k].ex.flatMap(e=>e.ss?[e,{...e,n:e.ss,ss:null,tip:'en supe
 const rango=x=>x.r?`${x.r[0]} a ${x.r[1]}${x.seg?' s':''}`:'al fallo';
 const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):`${d} s`;
 let libK='A',libI=0;
+const thumb=n=>{const k=exKey(n);return k.startsWith('g/')?`cuadros/guia-${k.slice(2)}.webp`:`cuadros/${k.slice(3)}-3.webp`};
 function renderLib(){
- $('#libList').innerHTML=KEYS.map(k=>`<button class="opt" data-k="${k}"><div><b>${PLAN[k].t}</b><span>${capi(PLAN[k].s)} · ${PLAN[k].ex.length} ejercicios</span></div>${k===sel?'<span class="tag">Hoy</span>':''}${I.chev}</button>`).join('');
+ $('#libList').innerHTML=KEYS.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="" loading="lazy">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${capi(PLAN[k].s)} · ${partsOf(k).length} ejercicios</span></div>${k===sel?'<span class="tag">Hoy</span>':''}</div></button>`).join('');
 }
 function renderPlan(k){
  libK=k;const xs=partsOf(k),today=k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
@@ -870,9 +900,7 @@ function renderPlan(k){
  $('#planSub').textContent=today?`Te toca hoy. ${p.t}: ${p.rir}`:`${capi(PLAN[k].s)}. Toca un ejercicio para ver cómo se hace.`;
  $('#planList').innerHTML=xs.map((x,i)=>{
   let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?x.r[0]+'–'+x.r[1]+(x.seg?' s':''):'fallo'}`;
-  const prev=today&&lastFor(x.n),note=S.notes[x.n];
-  const sub=[x.tip,note&&'nota: '+note,prev&&'la vez pasada '+prev.join('·')].filter(Boolean).join(' · ');
-  return`<div class="pl" data-x="${i}"><span>${esc(x.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${esc(em)}</em>${I.chev}</div>`}).join('');
+  return`<button data-x="${i}"><img src="${thumb(x.n)}" alt="" loading="lazy"><b>${esc(x.n)}</b><span>${esc(em)}</span></button>`}).join('');
 }
 function renderEx(i){
  const xs=partsOf(libK);libI=(i+xs.length)%xs.length;const x=xs[libI];
@@ -970,10 +998,11 @@ function histText(){
 function goHome(){renderHome();view('home','cielo')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
 $('#startBtn').addEventListener('click',()=>{unlockAudio();mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
-$('#moreBtn').addEventListener('click',()=>{renderHome();view('more','crema');$('#more').scrollTop=0});
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='estira'){mu($('#estMu'),'st/nino')}view(v,v==='estira'?'menta':'crema');$('#'+v).scrollTop=0}));
-document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK);view(to,to==='more'||to==='lib'||to==='planScr'?'crema':undefined)}));
-$('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr','crema');$('#planScr').scrollTop=0});
+const THV={more:'cielo',lib:'cielo',planScr:'cielo',days:'durazno',cmds:'lila',set:'mante',estira:'menta'};
+$('#moreBtn').addEventListener('click',()=>{renderHome();view('more',THV.more);$('#more').scrollTop=0});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='estira'){mu($('#estMu'),'st/nino')}view(v,THV[v]);$('#'+v).scrollTop=0}));
+document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK);view(to,THV[to])}));
+$('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
 $('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila')});
 $('#exPrev').addEventListener('click',()=>renderEx(libI-1));
 $('#exNext').addEventListener('click',()=>renderEx(libI+1));
