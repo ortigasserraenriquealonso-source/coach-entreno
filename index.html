@@ -36,7 +36,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .scr{position:fixed;inset:0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
   padding:max(14px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,var(--c2) 0%,color-mix(in srgb,var(--c1) 50%,var(--c2)) 100%);overflow:hidden}
-body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run{display:flex}
+body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=lib] #lib,body[data-view=exScr] #exScr,body[data-view=estira] #estira,body[data-view=str] #str,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run{display:flex}
 
 .top{display:flex;align-items:center;gap:14px;height:48px;flex:none}
 .ib{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;position:relative}
@@ -124,6 +124,13 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .day summary span{font-size:15px;font-weight:700;color:var(--mute)}
 .day .btn{height:56px;font-size:18px;margin:8px 0 16px;background:var(--c2)}
 .day .btn.warn{background:#FFC9DE}
+.opt .tag{flex:none;font-size:13px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--ink);color:var(--cream)}
+.list div.pl{cursor:pointer}
+.list div.pl .chev{margin-left:2px}
+.mu.flip img{transform:scaleX(-1)}
+#str .bar{display:block}
+#str .cd{display:grid;width:auto;min-width:96px;height:64px;padding:0 16px;border-radius:32px;font-size:34px}
+#str.done .cd,#str.done .bar,#str.done #strPrev{display:none}
 .card{background:rgba(255,255,255,.8);border-radius:24px;padding:4px 20px 20px;margin-top:16px}
 .card .sub{font-size:16px}
 .rows>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(46,42,59,.08);font-size:16px;font-weight:800}
@@ -189,7 +196,8 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <h2 class="ttl">Más</h2>
   <div class="opts">
     <button class="opt" data-go="days"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div><span data-i="chev"></span></button>
-    <button class="opt" data-go="planScr"><span class="ic" data-i="list"></span><div><b id="mPlan">La sesión</b><span>Ejercicios y metas</span></div><span data-i="chev"></span></button>
+    <button class="opt" data-go="lib"><span class="ic" data-i="list"></span><div><b>Todos los entrenos</b><span>Mira cómo se hace cada ejercicio</span></div><span data-i="chev"></span></button>
+    <button class="opt" data-go="estira"><span class="ic" data-i="leaf"></span><div><b>Estiramientos</b><span>17 min, profundos y relajantes</span></div><span data-i="chev"></span></button>
     <button class="opt" data-go="cmds"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div><span data-i="chev"></span></button>
     <button class="opt" data-go="set"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Cómo te habla y si te escucha</span></div><span data-i="chev"></span></button>
   </div>
@@ -207,12 +215,49 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 </section>
 
 <!-- La sesión, serie por serie -->
-<section id="planScr" class="scr lst">
+<section id="lib" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl">Todos los entrenos</h2>
+  <p class="sub">Toca uno y luego un ejercicio para ver cómo se hace.</p>
+  <div class="opts" id="libList"></div>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Un entreno: sus ejercicios -->
+<section id="planScr" class="scr lst">
+  <div class="top"><button class="ib up" data-to="lib" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl" id="listTitle"></h2>
   <p class="sub" id="planSub"></p>
   <div class="list" id="planList"></div>
   <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Un ejercicio: la mascota lo hace -->
+<section id="exScr" class="scr">
+  <div class="top"><button class="ib up" data-to="planScr" aria-label="Volver"></button><span class="sp"></span><span class="chip" id="exChip"></span></div>
+  <div class="stage"><div class="mu" id="exMu"></div></div>
+  <h2 id="exName"></h2>
+  <p class="sub" id="exInfo"></p>
+  <div class="btns row"><button class="btn s" id="exPrev">Anterior</button><button class="btn p" id="exNext">Siguiente</button></div>
+</section>
+
+<!-- Estiramientos: portada -->
+<section id="estira" class="scr">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><span class="chip" id="estChip"></span></div>
+  <div class="stage"><div class="mu" id="estMu"></div></div>
+  <h2>Estiramientos profundos</h2>
+  <p class="sub">13 posturas lentas, sin nada de fuerza. Para la mañana o cuando estés contracturado. Solo necesitas el mat.</p>
+  <div class="btns"><button class="btn p" id="estGo">Empezar</button></div>
+</section>
+
+<!-- Estiramientos: guía -->
+<section id="str" class="scr" aria-label="Estiramientos en curso">
+  <div class="top"><button class="ib" id="strPause" aria-label="Pausa"></button><div class="prog" id="strProg"></div><button class="ib" id="strClose" aria-label="Terminar"></button></div>
+  <span class="chip c" id="strChip" style="margin-top:14px"></span>
+  <div class="stage" id="strStage"><div class="mu" id="strMu"><div class="bar"><i id="strBar"></i></div><div class="cd" id="strT"></div></div></div>
+  <h2 class="center" id="strName"></h2>
+  <p class="sub center" id="strTxt"></p>
+  <div class="btns row"><button class="btn s" id="strPrev">Anterior</button><button class="btn p" id="strNext">Siguiente</button></div>
 </section>
 
 <!-- Lo que le puedes decir -->
@@ -295,10 +340,13 @@ const I={
  talk:'<svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3v-3H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>',
  gear:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ leaf:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7"/></svg>',
+ close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ leafc:'<svg viewBox="0 0 20 20"><path d="M4 16c0-7 4-11 12-12-1 8-5 12-12 12z" fill="#3FB98A"/></svg>',
  star:'<svg viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#F57FAA"/></svg>',
 };
 document.querySelectorAll('.ib.back,.ib.up').forEach(b=>b.innerHTML=I.back);document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=I[b.dataset.i]);
-$('#moreBtn').innerHTML=I.dots;$('#pauseBtn').innerHTML=I.pause;$('#micPill').insertAdjacentHTML('afterbegin',I.ear);
+$('#moreBtn').innerHTML=I.dots;$('#pauseBtn').innerHTML=I.pause;$('#strPause').innerHTML=I.pause;$('#strClose').innerHTML=I.close;$('#estChip').innerHTML=I.leafc+' 17 min';$('#micPill').insertAdjacentHTML('afterbegin',I.ear);
 
 /* ---------- Color de cada pantalla ---------- */
 const TC={cielo:'#EDF5FF',lila:'#F3EFFF',durazno:'#FFF0E9',menta:'#EAF8F1',mante:'#FFF8DE',rosa:'#FFF1F7',crema:'#FFF8F1'};
@@ -312,7 +360,8 @@ const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
 const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5'};
-const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.slice(3)}-${i}.webp`);
+const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp`);
+const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
 function mu(el,key){
  if(!el||el._key===key)return;
@@ -323,10 +372,12 @@ function mu(el,key){
  imgs[0].classList.add('on');el.prepend(st);
  el.classList.toggle('idle',imgs.length===1);el.classList.remove('boing');
  if(imgs.length===1)return;
+ const show=j=>{imgs.forEach((m,q)=>m.classList.toggle('on',q===j));el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')};
+ const L=key.startsWith('st/')?(key==='st/gato-vaca'?GV:null):SEQ;
+ if(!L){el._t=setTimeout(()=>{if(el._key!==key)return;show(1);el._t=setTimeout(()=>{if(el._key!==key)return;show(2);el.classList.add('idle')},1700)},1300);return}
  let k=0;
- const tick=()=>{if(el._key!==key)return;k=(k+1)%SEQ.length;imgs.forEach((m,j)=>m.classList.toggle('on',j===SEQ[k][0]));
-  el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing');el._t=setTimeout(tick,SEQ[k][1])};
- el._t=setTimeout(tick,SEQ[0][1]);
+ const tick=()=>{if(el._key!==key)return;k=(k+1)%L.length;show(L[k][0]);el._t=setTimeout(tick,L[k][1])};
+ el._t=setTimeout(tick,L[0][1]);
 }
 function preload(keys){for(const k of keys)for(const s of srcsOf(k)){const m=new Image();m.src=s}}
 
@@ -802,18 +853,99 @@ function renderHome(){
 function renderMore(p){
  const n=doneDays().length;
  $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
- $('#mPlan').textContent=PLAN[sel].t;
- const q=buildQueue(sel,p,false);
- $('#listTitle').textContent=PLAN[sel].t;
- $('#planSub').textContent=`${p.t}. ${p.rir}`;
- $('#planList').innerHTML=PLAN[sel].ex.map(e=>{
-  const parts=e.ss?[e,{...e,n:e.ss,tip:'en superserie con '+e.n}]:[e];
-  return parts.map(x=>{const c=q.filter(s=>s.ex.n===x.n).length;const t=targetFor(x,0);const prev=lastFor(x.n);const note=S.notes[x.n];
-   const sub=[x.tip,note&&'nota: '+note,prev&&'la vez pasada '+prev.join('·')].filter(Boolean).join(' · ');
-   return`<div class="pl"><span>${esc(x.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}</em></div>`}).join('');
- }).join('');
- renderHist();
+  renderHist();
 }
+/* ---------- Todos los entrenos ---------- */
+const KEYS=['A','PA','B','PB','C'];
+const partsOf=k=>PLAN[k].ex.flatMap(e=>e.ss?[e,{...e,n:e.ss,ss:null,tip:'en superserie con '+e.n}]:[e]);
+const rango=x=>x.r?`${x.r[0]} a ${x.r[1]}${x.seg?' s':''}`:'al fallo';
+const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):`${d} s`;
+let libK='A',libI=0;
+function renderLib(){
+ $('#libList').innerHTML=KEYS.map(k=>`<button class="opt" data-k="${k}"><div><b>${PLAN[k].t}</b><span>${capi(PLAN[k].s)} · ${PLAN[k].ex.length} ejercicios</span></div>${k===sel?'<span class="tag">Hoy</span>':''}${I.chev}</button>`).join('');
+}
+function renderPlan(k){
+ libK=k;const xs=partsOf(k),today=k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
+ $('#listTitle').textContent=PLAN[k].t;
+ $('#planSub').textContent=today?`Te toca hoy. ${p.t}: ${p.rir}`:`${capi(PLAN[k].s)}. Toca un ejercicio para ver cómo se hace.`;
+ $('#planList').innerHTML=xs.map((x,i)=>{
+  let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?x.r[0]+'–'+x.r[1]+(x.seg?' s':''):'fallo'}`;
+  const prev=today&&lastFor(x.n),note=S.notes[x.n];
+  const sub=[x.tip,note&&'nota: '+note,prev&&'la vez pasada '+prev.join('·')].filter(Boolean).join(' · ');
+  return`<div class="pl" data-x="${i}"><span>${esc(x.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${esc(em)}</em>${I.chev}</div>`}).join('');
+}
+function renderEx(i){
+ const xs=partsOf(libK);libI=(i+xs.length)%xs.length;const x=xs[libI];
+ mu($('#exMu'),exKey(x.n));
+ $('#exChip').textContent=`${libI+1} de ${xs.length}`;
+ $('#exName').textContent=x.n;
+ const lado=x.lado?` por ${x.lado}`:'';
+ $('#exInfo').textContent=[`${x.s} series de ${rango(x)}${lado}`,`descanso ${fmtRest(x.d)}`].join(' · ')+'.'+(x.tip?` ${capi(x.tip)}.`:'');
+}
+
+/* ---------- Estiramientos: profundos, lentos, sin fuerza ---------- */
+const STRETCH=[
+ {s:'respira',n:'Respira profundo',d:60,t:'Boca arriba, rodillas dobladas y las manos en la panza. Inhala por la nariz y siente cómo sube la panza; suelta el aire lento por la boca.'},
+ {s:'cuello',n:'Cuello al hombro',d:45,lado:1,t:'Sentado y alto. Lleva la oreja al hombro; la mano sobre la cabeza solo pesa, no jala. Deja caer el otro hombro.'},
+ {s:'hombro',n:'Brazo cruzado',d:40,lado:1,t:'Cruza el brazo estirado por delante del pecho y abrázalo con el otro. Los hombros, lejos de las orejas.'},
+ {s:'gato-vaca',n:'Gato y vaca',d:60,t:'En cuatro apoyos. Al soltar el aire, redondea la espalda y mira al ombligo; al tomarlo, hunde la panza y mira al frente. Muy lento.'},
+ {s:'hilo-aguja',n:'Hilo en la aguja',d:45,lado:1,t:'Desde cuatro apoyos, pasa un brazo por debajo del cuerpo hasta apoyar el hombro y la mejilla. La cadera se queda arriba. Suelta la espalda alta.'},
+ {s:'nino',n:'Postura del niño',d:60,t:'Rodillas abiertas, la cadera hacia los talones, los brazos largos adelante y la frente en el mat. Respira hacia la espalda baja.'},
+ {s:'esfinge',n:'Esfinge',d:45,t:'Boca abajo, codos debajo de los hombros. Sube el pecho sin apretar los glúteos, con el cuello largo.'},
+ {s:'paloma',n:'Paloma',d:60,lado:1,t:'La rodilla de adelante hacia la muñeca y la pierna de atrás larga. Baja la cadera y, si puedes, apoya los antebrazos. Si molesta la rodilla, quédate más arriba.'},
+ {s:'pinza',n:'Pinza sentado',d:60,t:'Piernas estiradas y juntas. Inclínate desde la cadera con la espalda larga; las manos llegan donde lleguen, sin rebotar.'},
+ {s:'mariposa',n:'Mariposa',d:45,t:'Plantas de los pies juntas y rodillas abiertas. Toma los pies y deja caer el peso hacia adelante, sin empujar las rodillas.'},
+ {s:'torsion',n:'Torsión acostado',d:45,lado:1,t:'Boca arriba, brazos en cruz. Deja caer las dos rodillas a un lado y mira al otro. Los hombros pesan en el suelo.'},
+ {s:'rodillas-pecho',n:'Rodillas al pecho',d:45,t:'Abraza las rodillas y mécete suave de lado a lado, masajeando la espalda baja contra el suelo.'},
+ {s:'suelta',n:'Suelta todo',d:60,t:'Brazos y piernas sueltos, palmas arriba, ojos cerrados. Deja que el suelo te sostenga.'},
+];
+const CALM=['Inhala profundo por la nariz… y al soltar el aire, cede un poquito más.','Relaja la mandíbula, la frente y los hombros.','Sin dolor: busca una tensión agradable, nunca un tirón.','Cada vez que sueltas el aire, el cuerpo se afloja solo.','Respira lento. No hay apuro.'];
+const str={on:false,i:0,side:0,ph:'',t0:0,dur:0,paused:false,pauseAt:0,next:0,cue:0};
+const sEl=()=>((str.paused?str.pauseAt:now())-str.t0)*SPEED/1000;
+const sRem=()=>str.dur-sEl();
+const soft=up=>{tone(up?523:659,0,.5,'sine',.16);tone(up?659:523,.22,.8,'sine',.12)};
+function strPhase(ph,dur){Object.assign(str,{ph,t0:now(),dur,paused:false,next:ph==='hold'?14:1e9});strRender()}
+function strStart(){unlockAudio();Object.assign(str,{on:true,i:0,side:0,cue:0});keepAwake();preload(STRETCH.map(x=>'st/'+x.s));$('#str').classList.remove('done');view('str','menta');strPrep()}
+function strPrep(){const x=STRETCH[str.i];$('#strMu')._key=null;strPhase('prep',str.side?7:Math.max(9,Math.ceil(x.t.length/13)));say(str.side?'Cambia de lado. Entra despacio.':`${x.n}. ${x.t}`)}
+function strGo(i){if(!str.on)return;str.side=0;if(i>=STRETCH.length){strDone();return}str.i=Math.max(0,i);strPrep()}
+function strAdvance(){
+ const x=STRETCH[str.i];
+ if(str.ph==='prep'){strPhase('hold',x.d);soft(true);return}
+ if(str.ph==='hold'){soft(false);if(x.lado&&!str.side){str.side=1;strPrep();return}strGo(str.i+1)}
+}
+function strDone(){
+ Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
+ $('#str').classList.add('done');mu($('#strMu'),G.descansa);$('#strMu').classList.remove('flip');
+ $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
+ $('#strTxt').textContent='Levántate despacio, de costado, y toma agua.';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
+ $('#strProg').innerHTML=STRETCH.map(()=>'<i class="on"></i>').join('');
+ [523,659,784].forEach((f,i)=>tone(f,i*.25,.9,'sine',.14));
+ say('Listo. Levántate despacio, de costado, y toma agua.');
+}
+function strStop(){str.on=false;str.paused=false;speechSynthesis.cancel&&speechSynthesis.cancel();releaseAwake();view('estira','menta')}
+function strPause(on){if(!str.on)return;if(on){str.paused=true;str.pauseAt=now();speechSynthesis.cancel&&speechSynthesis.cancel()}else{str.t0+=now()-str.pauseAt;str.paused=false}$('#strPause').innerHTML=on?I.play.replace('fill="#FF7A59"','fill="#2E2A3B"'):I.pause;$('#strPause').setAttribute('aria-label',on?'Seguir':'Pausa');strRender()}
+function strRender(){
+ if(str.ph==='done')return;
+ const x=STRETCH[str.i],n=STRETCH.length;
+ mu($('#strMu'),'st/'+x.s);$('#strMu').classList.toggle('flip',str.side===1);
+ $('#strProg').innerHTML=STRETCH.map((_,j)=>`<i class="${j<str.i?'on':j===str.i?'half':''}"></i>`).join('');
+ $('#strChip').innerHTML=`${I.leafc} `+(str.paused?'En pausa':`${str.i+1} de ${n}`+(x.lado?` · ${str.side?'segundo':'primer'} lado`:''));
+ $('#strName').textContent=x.n;$('#strTxt').textContent=x.t;
+ $('#strPrev').disabled=str.i===0;$('#strNext').textContent='Siguiente';$('#strPause').hidden=false;
+ strPaint();
+}
+function strPaint(){
+ if(document.body.dataset.view!=='str'||str.ph==='done')return;
+ const f=str.dur?Math.max(0,Math.min(1,sRem()/str.dur)):0;
+ $('#strBar').style.transform=`scaleX(${str.ph==='hold'?f:1-f})`;
+ $('#strT').textContent=str.ph==='hold'?mmss(sRem()):'Acomódate';
+}
+setInterval(()=>{
+ if(!str.on||str.paused)return;
+ if(str.ph==='hold'&&sEl()>=str.next&&sRem()>9){say(CALM[str.cue++%CALM.length]);str.next+=17}
+ if(sRem()<=0)strAdvance();else strPaint();
+},250);
+
 function renderHist(){
  const done=doneDays(),n=done.length,next=n+1;
  $('#dSub').textContent=(n?`Llevas ${n===1?'1 día':n+' días'}. `:'')+`Te toca el Día ${next}: ${PLAN[keyOfDay(next)].t}.`;
@@ -839,8 +971,18 @@ function goHome(){renderHome();view('home','cielo')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
 $('#startBtn').addEventListener('click',()=>{unlockAudio();mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
 $('#moreBtn').addEventListener('click',()=>{renderHome();view('more','crema');$('#more').scrollTop=0});
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();view(v,'crema');$('#'+v).scrollTop=0}));
-document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>view('more','crema')));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='estira'){mu($('#estMu'),'st/nino')}view(v,v==='estira'?'menta':'crema');$('#'+v).scrollTop=0}));
+document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK);view(to,to==='more'||to==='lib'||to==='planScr'?'crema':undefined)}));
+$('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr','crema');$('#planScr').scrollTop=0});
+$('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila')});
+$('#exPrev').addEventListener('click',()=>renderEx(libI-1));
+$('#exNext').addEventListener('click',()=>renderEx(libI+1));
+$('#estGo').addEventListener('click',strStart);
+$('#strNext').addEventListener('click',()=>{if(str.ph==='done'){goHome();return}if(str.paused)strPause(false);strGo(str.i+1)});
+$('#strPrev').addEventListener('click',()=>{if(str.paused)strPause(false);strGo(str.i-1)});
+$('#strPause').addEventListener('click',()=>strPause(!str.paused));
+$('#strClose').addEventListener('click',strStop);
+$('#strStage').addEventListener('click',()=>{if(str.on)strPause(!str.paused)});
 $('#hist').addEventListener('click',e=>{
  const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Toca otra vez para borrarlo';setTimeout(()=>{if(b.isConnected){b.classList.remove('warn');b.textContent='Borrar este día'}},4000);return}
@@ -921,7 +1063,7 @@ if(inArtifact){
   }catch(_){}
  }).catch(()=>{});
 }
-window.coach={heard,run,setSpeed:v=>{SPEED=v},state:()=>S,busy:()=>speaking>0||now()-lastSpoke<450,go:v=>view(v)};
+window.coach={heard,run,str,setSpeed:v=>{SPEED=v},state:()=>S,busy:()=>speaking>0||now()-lastSpoke<450,go:v=>view(v)};
 }
 </script>
 </body>
