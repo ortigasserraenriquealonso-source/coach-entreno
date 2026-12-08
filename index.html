@@ -128,6 +128,21 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 #str .bar{display:block}
 #str .cd{display:grid;width:auto;min-width:96px;height:64px;padding:0 16px;border-radius:32px;font-size:34px}
 #str.done .cd,#str.done .bar,#str.done #strPrev{display:none}
+/* Pantallas a sangre: la mascota llena la pantalla y el fondo toma su color */
+.bleed{background:var(--bg,var(--c2));transition:background-color .5s}
+.bleed>.top{position:absolute;top:max(14px,env(safe-area-inset-top));left:24px;right:24px;z-index:3}
+.bleed>.chip{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);z-index:3;margin:0!important;white-space:nowrap}
+.bleed .stage{flex:1;margin:calc(-1*max(14px,env(safe-area-inset-top))) -24px 6px;min-height:220px}
+.bleed .mu{inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
+.bleed .mu img{object-position:50% 52%}
+.bleed .mu[data-k=g] img{transform:scale(.8);transform-origin:50% 88%;-webkit-mask-image:radial-gradient(ellipse 52% 50% at 50% 52%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 52% 50% at 50% 52%,#000 72%,transparent 100%)}
+.bleed .mu::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--bg,var(--c2)));z-index:1;pointer-events:none}
+.bleed .bar{left:24px;right:24px;bottom:8px;height:8px;z-index:2}
+.bleed .cd{top:auto;bottom:28px;right:24px}
+.bleed h2,.bleed .sub,.bleed .note{text-align:center}
+.goal{display:flex;flex-direction:column;align-items:center;flex:none}
+.goal .big{line-height:.95}
+.goal .u{font-size:18px;font-weight:800;color:var(--mute);margin-top:6px;text-align:center}
 /* Más: tarjetas ilustradas y filas pastel */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;flex:none}
 .pic{display:flex;flex-direction:column;text-align:left;gap:10px}
@@ -262,7 +277,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 </section>
 
 <!-- Un ejercicio: la mascota lo hace -->
-<section id="exScr" class="scr">
+<section id="exScr" class="scr bleed">
   <div class="top"><button class="ib up" data-to="planScr" aria-label="Volver"></button><span class="sp"></span><span class="chip" id="exChip"></span></div>
   <div class="stage"><div class="mu" id="exMu"></div></div>
   <h2 id="exName"></h2>
@@ -271,7 +286,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 </section>
 
 <!-- Estiramientos: portada -->
-<section id="estira" class="scr">
+<section id="estira" class="scr bleed">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><span class="chip" id="estChip"></span></div>
   <div class="stage"><div class="mu" id="estMu"></div></div>
   <h2>Estiramientos profundos</h2>
@@ -280,9 +295,9 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 </section>
 
 <!-- Estiramientos: guía -->
-<section id="str" class="scr" aria-label="Estiramientos en curso">
+<section id="str" class="scr bleed" aria-label="Estiramientos en curso">
   <div class="top"><button class="ib" id="strPause" aria-label="Pausa"></button><div class="prog" id="strProg"></div><button class="ib" id="strClose" aria-label="Terminar"></button></div>
-  <span class="chip c" id="strChip" style="margin-top:14px"></span>
+  <span class="chip c" id="strChip"></span>
   <div class="stage" id="strStage"><div class="mu" id="strMu"><div class="bar"><i id="strBar"></i></div><div class="cd" id="strT"></div></div></div>
   <h2 class="center" id="strName"></h2>
   <p class="sub center" id="strTxt"></p>
@@ -328,9 +343,9 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 </section>
 
 <!-- Entreno -->
-<section id="run" class="scr" role="application" aria-label="Entrenamiento en curso">
+<section id="run" class="scr bleed" role="application" aria-label="Entrenamiento en curso">
   <div class="top"><button class="ib" id="pauseBtn" aria-label="Pausa"></button><div class="prog" id="prog"></div><button class="ib" id="micPill" aria-label="Micrófono"><span class="vh" id="micTxt"></span></button></div>
-  <span class="chip c" id="rChip" style="margin-top:14px"></span>
+  <span class="chip c" id="rChip"></span>
   <div class="stage" id="rStage"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div></div>
   <h2 id="rName"></h2>
   <div id="rInfo"></div>
@@ -394,11 +409,11 @@ const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
 function mu(el,key){
  if(!el||el._key===key)return;
- el._key=key;clearTimeout(el._t);
+ el._key=key;clearTimeout(el._t);el.dataset.k=key.split('/')[0];
  const old=el.querySelector('.st');if(old)old.remove();
  const st=document.createElement('div');st.className='st';
  const imgs=srcsOf(key).map(s=>{const m=new Image();m.src=s;m.alt='';m.decoding='async';st.appendChild(m);return m});
- imgs[0].classList.add('on');el.prepend(st);
+ imgs[0].classList.add('on');el.prepend(st);paintBg(el,key,imgs[0]);
  el.classList.toggle('idle',imgs.length===1);el.classList.remove('boing');
  if(imgs.length===1)return;
  const show=j=>{imgs.forEach((m,q)=>m.classList.toggle('on',q===j));el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')};
@@ -407,6 +422,16 @@ function mu(el,key){
  let k=0;
  const tick=()=>{if(el._key!==key)return;k=(k+1)%L.length;show(L[k][0]);el._t=setTimeout(tick,L[k][1])};
  el._t=setTimeout(tick,L[0][1]);
+}
+const BGC={};
+function paintBg(el,key,img){
+ const scr=el.closest('.bleed');if(!scr)return;
+ const set=c=>{if(c&&el._key===key)scr.style.setProperty('--bg',c)};
+ if(BGC[img.src])return set(BGC[img.src]);
+ const go=()=>{try{const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+  x.drawImage(img,2,h*.9,w*.12,h*.06,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+  const n=d.length/4;BGC[img.src]=`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`;set(BGC[img.src])}catch(_){}};
+ if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }
 function preload(keys){for(const k of keys)for(const s of srcsOf(k)){const m=new Image();m.src=s}}
 
@@ -469,7 +494,8 @@ const PLAN={
   {n:'Elevaciones laterales con liga',ss:'Aperturas con liga',s:3,r:[15,20],d:45}]}
 };
 const WEEK={1:'A',2:'PA',4:'B',5:'PB',6:'C'};
-const WARM=[['Calentamiento. Marcha en el sitio',60],['Círculos de brazos',35],['Diez dislocaciones de hombro con la liga',50],['Diez retracciones de escápulas, colgado de la barra',50],['Quince sentadillas sin peso',45],['Toma agua y prepara el primer ejercicio',60]];
+const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4'];
+const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Círculos de brazos',35,'Círculos de brazos'],['Diez dislocaciones de hombro con la liga',50,'10 dislocaciones con liga'],['Diez retracciones de escápulas, colgado de la barra',50,'10 retracciones colgado'],['Quince sentadillas sin peso',45,'15 sentadillas sin peso'],['Toma agua y prepara el primer ejercicio',60,'Toma agua y prepárate']];
 
 /* ---------- Estado guardado ---------- */
 const KEY='coachEntreno.v1';
@@ -634,7 +660,7 @@ function startSession(key,resume){
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,t0:Date.now(),t1:0,low,sets:[],k:0};
  Object.assign(run,{active:true,sess,q:buildQueue(key,p,sess.low,sess.id),k:resume?Math.min(sess.k,999):0,paused:false});
  if(run.k>=run.q.length)run.k=run.q.length-1;
- preload(['ex/calentamiento',G.escucha,G.descansa,G.duerme,G.celebra,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
+ preload([...WK,G.escucha,G.descansa,G.duerme,G.celebra,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
  keepAwake();startMic();
  const nEx=PLAN[key].ex.length;
@@ -646,9 +672,9 @@ function startSession(key,resume){
 function warmStep(i,first){
  run.warm=i;
  if(i>=WARM.length)return toReady();
- const [t,d]=WARM[i];
+ const [t,d,sh]=WARM[i];
  if(!first)say(i===WARM.length-1?`${t}. Lo primero: `+stepText(run.q[0],true):t);
- setPhase('warm',{dur:d+(first?10:0),label:t.replace(/^Calentamiento\. /,''),onEnd:()=>warmStep(i+1)});
+ setPhase('warm',{dur:d+(first?10:0),label:sh,onEnd:()=>warmStep(i+1)});
 }
 function skipWarm(){run.cues=[];run.onEnd=null;run.warm=WARM.length;say('Saltamos el calentamiento. Lo primero: '+stepText(run.q[0],true));setPhase('ready',{dur:14,cues:[{at:3,fn:countIn}],onEnd:startWork})}
 function toReady(){setPhase('ready',{dur:8,cues:[{at:3,fn:countIn}],onEnd:startWork})}
@@ -785,10 +811,14 @@ const TH={warm:'lila',ready:'cielo',work:'durazno',hold:'durazno',switch:'cielo'
 let askMore=false;
 const unitOf=e=>e.seg?'segundos':'repeticiones';
 function noteLine(st){const lv=lastVal(st),note=S.notes[st.ex.n];return[st.ex.tip,lv!=null?`la vez pasada ${lv}`:'',note?`nota: ${note}`:'',st.fail&&!st.ex.fallo?'esta va al fallo':''].filter(Boolean).join(' · ')}
+function goalH(st){
+ const u=st.target==null?'':(st.ex.lado?(st.ex.seg?'segundos por ':'por ')+st.ex.lado:unitOf(st.ex));
+ return`<div class="goal"><span class="big${st.target==null?' w':''}">${st.target==null?'Al fallo':st.target}</span><span class="u">${[u,`serie ${st.i+1} de ${st.n}`,st.partner?'superserie':''].filter(Boolean).join(' · ')}</span></div>`;
+}
 function render(){
  const r=$('#run'),st=cur();if(!st)return;
  const p=run.paused?'paused':run.phase;
- r.className='scr '+p;theme(TH[p]||'cielo');
+ r.className='scr bleed '+p;theme(TH[p]||'cielo');
  if(p==='done')return;
  if(p!=='ask')askMore=false;
  const nEx=PLAN[run.sess.key].ex.length,ei=run.phase==='warm'?-1:st.ei;
@@ -803,24 +833,23 @@ function render(){
   infoH='<p class="sub">Di «sigue» o toca el botón cuando quieras.</p>';
   btnH='<button class="btn p" data-a="resume">Seguir</button><button class="btn s" data-a="skipEx">Saltar ejercicio</button><button class="btn s" data-a="end">Terminar entrenamiento</button>';
  }else if(p==='warm'){
-  mu(mE,'ex/calentamiento');chipH=`${I.sun} Calentamiento · ${run.warm+1} de ${WARM.length}`;nameT=run.label;nm.className='center';
+  mu(mE,WK[run.warm]||'ex/calentamiento');chipH=`${I.sun} Calentamiento · ${run.warm+1} de ${WARM.length}`;nameT=run.label;nm.className='center';
   const nx=WARM[run.warm+1];
-  infoH=`<p class="sub center"><b class="tv" id="tval"></b> · Sigue: ${esc(nx?nx[0].replace(/^Calentamiento\. /,'').toLowerCase():'el primer ejercicio')}</p>`;
+  infoH=`<p class="sub center"><b class="tv" id="tval"></b> · Sigue: ${esc(nx?nx[2].toLowerCase():'el primer ejercicio')}</p>`;
   btnH='<button class="btn s" data-a="skipWarm">Saltar calentamiento</button>';
  }else if(p==='ready'){
   mu(mE,exKey(st.ex.n));chipH=`${I.glass} Prepárate · Ejercicio ${st.ei+1} de ${nEx}`;nameT=st.ex.n;
-  infoH=`<div class="meta"><span class="big${st.target==null?' w':''}">${st.target==null?'Al fallo':st.target}</span><span>${st.target==null?'':unitOf(st.ex)+(st.ex.lado?' por '+st.ex.lado:'')+'<br>'}Serie ${st.i+1} de ${st.n}</span></div>`;
+  infoH=goalH(st);
   const nl=noteLine(st);if(nl)infoH+=`<p class="note">${esc(nl)}</p>`;
   btnH='<button class="btn p" data-a="go">Vamos</button>';
  }else if(p==='work'){
-  mu(mE,exKey(st.ex.n));chipH=`${I.play} En serie · ${st.i+1} de ${st.n}${st.partner?' · superserie':''}`;nameT=st.ex.n;
-  infoH=`<div class="meta"><span class="big${st.target==null?' w':''}">${st.target==null?'Al fallo':st.target}</span><span>${st.target==null?'':'es tu meta'+(st.ex.lado?'<br>por '+st.ex.lado:'')}</span></div>`;
-  const nl=noteLine(st);if(nl)infoH+=`<p class="note">${esc(nl)}</p>`;
+  mu(mE,exKey(st.ex.n));chipH='';nameT=st.ex.n;
+  infoH=goalH(st);
   btnH='<button class="btn p" data-a="done">Terminé</button>';
   hint.textContent=micAvailable()?'o di «listo»':'';
  }else if(p==='hold'||p==='switch'){
   mu(mE,exKey(st.ex.n));chipH=p==='hold'?`${I.play} Aguanta · serie ${st.i+1} de ${st.n}`:`${I.glass} Cambia de lado`;nameT=st.ex.n;
-  infoH=`<div class="meta"><span class="big" id="tval"></span><span>segundos<br>${esc(run.label)}</span></div>`;
+  infoH=`<div class="goal"><span class="big" id="tval"></span><span class="u">segundos${run.label?' · '+esc(run.label):''}</span></div>`;
  }else if(p==='ask'){
   mu(mE,G.escucha);chipH=mic.on?`${I.ear.replace('<svg','<svg style="stroke:#E0A400;stroke-width:2.4;fill:none"')} Te escucho`:'';
   nameT=st.ex.lado?'¿Cuántas por pierna?':'¿Cuántas hiciste?';nm.className='center';
