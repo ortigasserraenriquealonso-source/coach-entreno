@@ -53,7 +53,7 @@ body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic
 /* El muñeco: 3 cuadros apilados (o una pose de guía que respira) */
 .stage{position:relative;flex:1;min-height:150px;margin:14px 0 16px;container-type:size}
 .mu{position:absolute;left:50%;top:0;height:min(100cqh,166cqw);aspect-ratio:.6;transform:translateX(-50%);border-radius:28px;overflow:hidden;isolation:isolate;background:var(--c1);box-shadow:0 16px 32px -14px rgba(46,42,59,.32)}
-.mu .st{position:absolute;inset:0;transform-origin:50% 88%}
+.mu .st{position:absolute;inset:0;transform-origin:50% 88%;will-change:transform;backface-visibility:hidden}
 .mu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;visibility:hidden}
 .mu img.on{visibility:visible}
 .mu.boing .st{animation:boing .5s cubic-bezier(.3,1.4,.5,1)}
@@ -289,8 +289,8 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Más</h2>
   <div class="duo">
-    <button class="pic" data-go="lib"><i><img src="cuadros/dominadas-3.webp" alt=""></i><b>Entrenos</b><span>5 rutinas</span></button>
-    <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
+    <button class="pic" data-go="lib"><i><img src="cuadros/dominadas-3.webp?v=2" alt=""></i><b>Entrenos</b><span>5 rutinas</span></button>
+    <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp?v=2" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
   </div>
   <div class="pills">
     <button class="pill" data-go="lib" style="--pc:#D7ECFF"><span class="ic" data-i="list"></span><div><b>Lo que sigue</b><span id="mNext"></span></div></button>
@@ -468,7 +468,9 @@ const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
 const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/relax',sol:'g/sol'};
-const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp`);
+/* IV: versión de las imágenes. Súbela cuando cambien, para que el iPhone no siga mostrando las viejas. */
+const IV='?v=2';
+const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp${IV}`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp${IV}`);
 const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
 function mu(el,key){
@@ -1004,7 +1006,7 @@ const partsOf=k=>PLAN[k].ex.flatMap(e=>e.ss?[e,{...e,n:e.ss,ss:null,tip:'en supe
 const rango=x=>x.r?`${x.r[0]} a ${x.r[1]}${x.seg?' s':''}`:'al fallo';
 const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):`${d} s`;
 let libK='A',libI=0;
-const thumb=n=>{const k=exKey(n);return k.startsWith('g/')?`cuadros/guia-${k.slice(2)}.webp`:`cuadros/${k.slice(3)}-3.webp`};
+const thumb=n=>{const k=exKey(n);return k.startsWith('g/')?`cuadros/guia-${k.slice(2)}.webp${IV}`:`cuadros/${k.slice(3)}-3.webp${IV}`};
 function renderLib(){
  $('#libList').innerHTML=KEYS.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="" loading="lazy">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${capi(PLAN[k].s)} · ${partsOf(k).length} ejercicios</span></div>${k===sel?'<span class="tag">Hoy</span>':''}</div></button>`).join('');
 }
