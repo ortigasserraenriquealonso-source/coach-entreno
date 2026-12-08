@@ -153,6 +153,17 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 #home[data-mood=done] #hSub{display:none}
 #home[data-mood=done] .btns{position:relative;z-index:2;margin-bottom:26px}
 #home[data-mood=done] .btn.s{background:rgba(255,255,255,.62)}
+#home .lnk{display:none}
+/* Bienvenida: la escena soleada llena la pantalla; saludo arriba, botón abajo */
+#home[data-mood=hola]{background:linear-gradient(#b9dcfb 0 45%,#cbe7a8 45%)}
+#home[data-mood=hola]>.top,#home[data-mood=hola] h2,#home[data-mood=hola] .sub,#home[data-mood=hola] .btns{position:relative;z-index:2}
+#home[data-mood=hola] .stage{position:absolute;inset:0;margin:0;z-index:0}
+#home[data-mood=hola] .mu{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
+#home[data-mood=hola] .mu img{object-fit:cover;object-position:50% 50%;transform:none;-webkit-mask-image:none;mask-image:none}
+#home[data-mood=hola] #hTitle{margin-top:14px;text-align:center;font-size:36px}
+#home[data-mood=hola] #hSub{text-align:center;margin-top:6px;color:rgba(46,42,59,.75)}
+#home[data-mood=hola] .btns{margin-top:auto;margin-bottom:10px;align-items:center}
+#home[data-mood=hola] .lnk{display:block;font-weight:800;font-size:16px;color:rgba(46,42,59,.72);padding:8px 16px}
 /* Pausa B: el muñeco con su jugo y tres iconos en fila */
 #run.paused #rChip,#run.paused #rName,#run.paused #rInfo,#run.paused .bar,#run.paused .cd{display:none}
 #run.paused .mu img{transform:scale(1.14);transform-origin:50% 42%;-webkit-mask-image:none;mask-image:none}
@@ -254,7 +265,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="stage"><div class="mu" id="homeMu"></div></div>
   <h2 id="hTitle">Cargando…</h2>
   <p class="sub" id="hSub"></p>
-  <div class="btns"><button class="btn p" id="startBtn">Empezar</button><button class="btn s" id="resumeBtn" hidden>Retomar donde quedé</button></div>
+  <div class="btns"><button class="btn p" id="startBtn">Empezar</button><button class="btn s" id="resumeBtn" hidden>Retomar donde quedé</button><button class="lnk" id="stretchLnk" data-go="estira">Solo estirar</button></div>
 </main>
 
 <!-- Pregunta: sueño -->
@@ -452,7 +463,7 @@ function view(v,t){document.body.dataset.view=v;if(t)theme(t)}
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/relax'};
+const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/relax',sol:'g/sol'};
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp`);
 const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
@@ -967,11 +978,13 @@ function renderHome(){
   $('#hSub').textContent='';
   $('#startBtn').textContent='Entrenar igual';$('#startBtn').className='btn s sm';
  }else{
-  $('#home').dataset.mood='todo';$('#startBtn').className='btn p';
-  mu($('#homeMu'),G.saluda);
-  $('#hTitle').textContent=PLAN[k].t;
-  $('#hSub').textContent=info;
-  $('#startBtn').textContent='Empezar';
+  const h=new Date().getHours();
+  $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
+  if(canResume)$('#resumeBtn').className='btn p sm';
+  mu($('#homeMu'),G.sol);
+  $('#hTitle').textContent=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+  $('#hSub').textContent=canResume?`Te quedaste a la mitad de ${PLAN[last.key].t}. Seguimos cuando quieras.`:`Llegó tu momento. Hoy toca ${PLAN[k].t}.`;
+  $('#startBtn').textContent='Entrenar ahora';
  }
  renderMore(p,k,info);micNote();
 }
