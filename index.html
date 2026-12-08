@@ -387,7 +387,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
       <label class="f">Cintura, cm<input id="pCm" type="text" inputmode="decimal" autocomplete="off"></label>
       <label class="f">Entrenas<select id="pAct"><option value="1.2">Casi nunca</option><option value="1.375">2-3 días</option><option value="1.55">4-5 días</option><option value="1.725">A diario</option></select></label>
     </div>
-    <label class="f">Tu meta<select id="pMeta"><option value="grasa">Perder grasa</option><option value="musculo">Ganar músculo</option><option value="las2">Perder grasa y ganar músculo</option></select></label>
+    <label class="f">Tu meta<select id="pMeta"><option value="grasa">Perder grasa</option><option value="musculo">Ganar músculo</option></select></label>
     <div class="duo2">
       <label class="f" id="pGrasaL">Grasa a perder, kg<input id="pGrasa" type="text" inputmode="decimal" autocomplete="off"></label>
       <label class="f" id="pMuscL">Músculo a ganar, kg<input id="pMusc" type="text" inputmode="decimal" autocomplete="off"></label>
@@ -1280,7 +1280,7 @@ function bodyNow(){
 function fillForm(){
  const P=S.perfil||{sexo:'h',edad:'',act:1.375},M=S.meta||{tipo:'grasa',grasa:'',musc:'',sem:16},k=lastOf('kg'),c=lastOf('cm');
  $('#pSexo').value=P.sexo;$('#pEdad').value=P.edad||'';$('#pAlt').value=S.alt?num(S.alt):'';$('#pKg').value=k?num(k.kg):'';$('#pCm').value=c?num(c.cm):'';
- $('#pAct').value=String(P.act);$('#pMeta').value=M.tipo;$('#pGrasa').value=M.grasa?num(M.grasa):'';$('#pMusc').value=M.musc?num(M.musc):'';
+ $('#pAct').value=String(P.act);$('#pMeta').value=M.tipo==='las2'?'grasa':M.tipo;$('#pGrasa').value=M.grasa?num(M.grasa):'';$('#pMusc').value=M.musc?num(M.musc):'';
  $('#pSem').value=String([8,12,16,26,39,52].reduce((a,b)=>Math.abs(b-M.sem)<Math.abs(a-M.sem)?b:a));metaFields();$('#pOut').textContent='';
 }
 function metaFields(){const t=$('#pMeta').value;$('#pGrasaL').hidden=t==='musculo';$('#pMuscL').hidden=t==='grasa'}
@@ -1363,7 +1363,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.5';
+const APPV='2026-12-08.6';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
