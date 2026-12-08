@@ -28,7 +28,6 @@ body[data-t=crema]{--c1:#E9E1D6;--c2:#FFF8F1;--acc:#7C748A}
 *{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 10px);background:linear-gradient(rgba(46,42,59,.2),rgba(46,42,59,0));z-index:60;pointer-events:none}
 body{font-family:var(--font);color:var(--ink);background:var(--c2);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;transition:background-color .5s;overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
@@ -1366,7 +1365,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.8';
+const APPV='2026-12-08.9';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
