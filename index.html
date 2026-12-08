@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shazam</title>
+<title>Kike</title>
 <meta name="claude:search" content="Entrenador por voz para una rutina de calistenia en casa con aros, barra y ligas. Un muñeco tierno muestra cómo se hace cada ejercicio, una pantalla a la vez y en colores pastel: dice cuándo empezar cada serie, cuenta los descansos, pregunta cuántas repeticiones hiciste y guarda el historial para compararlo con la sesión anterior.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shazam">
+<meta name="apple-mobile-web-app-title" content="Kike">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-180.png">
 <meta name="theme-color" content="#EDF5FF">
@@ -81,6 +81,7 @@ h2{font-size:32px;font-weight:900;line-height:1.1;letter-spacing:-.01em;flex:non
 .btn{height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:22px;width:100%}
 .btn.p{background:var(--ink);color:var(--cream)}
 .btn.s{background:rgba(255,255,255,.8);color:var(--ink)}
+.btn.sm{height:54px;font-size:18px;width:auto;min-width:210px;padding:0 34px;align-self:center}
 .btn:disabled{opacity:.4}
 .hint{display:block;align-self:center;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:var(--mute);padding:6px 12px;min-height:34px;flex:none}
 button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
@@ -140,11 +141,19 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .bleed .bar{left:24px;right:24px;bottom:8px;height:8px;z-index:2}
 .bleed .cd{top:auto;bottom:28px;right:24px}
 .bleed h2,.bleed .sub,.bleed .note{text-align:center}
-/* Pausa B: el muñeco con su jugo, la nube y tres iconos en fila */
-#run .nube{display:none}
-#run.paused .nube{display:grid;position:absolute;z-index:2;left:50%;top:calc(50% - 262px);width:212px;height:106px;margin-left:-44px;transform:rotate(-2deg);place-items:center;text-align:center;filter:drop-shadow(0 10px 14px rgba(46,42,59,.16));pointer-events:none}
-#run .nube svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#run .nube span{position:relative;font-weight:900;font-size:22px;color:var(--ink);line-height:1.08;margin-top:-10px}
+/* Inicio cuando ya entrenaste (A): el parque llena la pantalla y el texto va sobre el pasto */
+#home[data-mood=done]{background:linear-gradient(#a5d3fd 0 170px,#cbe7a8 170px)}
+#home[data-mood=done]>.top{position:relative;z-index:2}
+#home[data-mood=done] .stage{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 64px);height:590px;margin:0;z-index:0}
+#home[data-mood=done] .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;background:linear-gradient(#a5d3fd,rgba(165,211,253,0));z-index:2}
+#home[data-mood=done] .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,rgba(203,231,168,0),#cbe7a8);z-index:2}
+#home[data-mood=done] .mu{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
+#home[data-mood=done] .mu img{object-fit:cover;object-position:50% 0;transform:none;-webkit-mask-image:none;mask-image:none}
+#home[data-mood=done] #hTitle{margin-top:auto;text-align:center;position:relative;z-index:2}
+#home[data-mood=done] #hSub{display:none}
+#home[data-mood=done] .btns{position:relative;z-index:2;margin-bottom:26px}
+#home[data-mood=done] .btn.s{background:rgba(255,255,255,.62)}
+/* Pausa B: el muñeco con su jugo y tres iconos en fila */
 #run.paused #rChip,#run.paused #rName,#run.paused #rInfo,#run.paused .bar,#run.paused .cd{display:none}
 #run.paused .mu img{transform:scale(1.14);transform-origin:50% 42%;-webkit-mask-image:none;mask-image:none}
 #run.paused .stage{position:relative}
@@ -206,6 +215,26 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 #run.done{overflow:auto}
 #run.done>*:not(#donebox){display:none}
 #run.done #donebox{display:flex}
+/* ¡Terminaste! (A): podio arriba, números grandes, marcas en dos columnas */
+#donebox .stage{flex:1;min-height:250px;margin-top:calc(-1*max(14px,env(safe-area-inset-top)))}
+#donebox .mu img{transform:none;-webkit-mask-image:none;mask-image:none;object-position:50% 86%}
+#donebox .mu::after{height:15%}
+#donebox .fin{flex:none;margin-top:-6px;padding-bottom:8px;position:relative;z-index:2;display:flex;flex-direction:column}
+#donebox h2{text-align:center;font-size:28px}
+#donebox .stats{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+#donebox .stats>div{text-align:center}
+#donebox .stats>div+div{border-left:2px solid rgba(46,42,59,.14)}
+#donebox .num{font-size:46px;font-weight:900;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums}
+#donebox .num small{font-size:20px;letter-spacing:0;margin-left:4px}
+#donebox .stats span{display:block;font-size:14px;font-weight:800;color:rgba(46,42,59,.65);margin-top:4px}
+#donebox .strip{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#donebox .strip>div{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 10px 5px 12px;border-radius:16px;background:rgba(255,255,255,.72);min-height:44px;min-width:0}
+#donebox .strip>div>span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#donebox .strip b{font-size:13px;font-weight:800;color:rgba(46,42,59,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#donebox .strip i{font-style:normal;font-size:17px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+#donebox .strip u{text-decoration:none;font-size:12px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+#donebox .t-up{background:#B4EAD2}#donebox .t-new{background:#FFE9A8}#donebox .t-eq{background:rgba(46,42,59,.1)}
+#donebox .btns{margin-top:12px}
 .list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
 .list div{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:20px;background:rgba(255,255,255,.75);font-size:16px;font-weight:800}
 .list div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -255,6 +284,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
     <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
   </div>
   <div class="pills">
+    <button class="pill" data-go="lib" style="--pc:#D7ECFF"><span class="ic" data-i="list"></span><div><b>Lo que sigue</b><span id="mNext"></span></div></button>
     <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
     <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
     <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Sonidos, voz y si te escucha</span></div></button>
@@ -362,7 +392,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="run" class="scr bleed" role="application" aria-label="Entrenamiento en curso">
   <div class="top"><button class="ib" id="pauseBtn" aria-label="Pausa"></button><div class="prog" id="prog"></div><button class="ib" id="micPill" aria-label="Micrófono"><span class="vh" id="micTxt"></span></button></div>
   <span class="chip c" id="rChip"></span>
-  <div class="stage" id="rStage"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div><div class="nube" aria-hidden="true"><svg viewBox="0 0 240 124" preserveAspectRatio="none"><g fill="#fff"><rect x="16" y="26" width="208" height="64" rx="32"/><circle cx="64" cy="38" r="26"/><circle cx="118" cy="30" r="28"/><circle cx="172" cy="36" r="27"/><circle cx="60" cy="78" r="22"/><circle cx="118" cy="82" r="24"/><circle cx="176" cy="78" r="22"/><circle cx="118" cy="106" r="9"/><circle cx="110" cy="121" r="5"/></g></svg><span>Dame fuerza,<br>Señor</span></div></div>
+  <div class="stage" id="rStage"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div></div>
   <h2 id="rName"></h2>
   <div id="rInfo"></div>
   <p class="heard" id="rHeard"></p>
@@ -422,7 +452,7 @@ function view(v,t){document.body.dataset.view=v;if(t)theme(t)}
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7'};
+const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/relax'};
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp`);
 const GV=[[0,1800],[1,3200],[0,1800],[2,3200]];
 const SEQ=[[0,1700],[1,750],[2,1900],[1,750]];
@@ -685,7 +715,7 @@ function startSession(key,resume){
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,t0:Date.now(),t1:0,low,sets:[],k:0};
  Object.assign(run,{active:true,sess,q:buildQueue(key,p,sess.low,sess.id),k:resume?Math.min(sess.k,999):0,paused:false});
  if(run.k>=run.q.length)run.k=run.q.length-1;
- preload([...WK,G.escucha,G.descansa,G.jugo,G.celebra,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
+ preload([...WK,G.escucha,G.descansa,G.jugo,G.podio,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
  keepAwake();startMic();
  const nEx=PLAN[key].ex.length;
@@ -786,8 +816,8 @@ function finish(manual,conf){
   const prev=lastFor(n,s.id);
   let d=null;if(prev){d=0;today.forEach((v,i)=>{if(v!=null&&prev[i]!=null)d+=v-prev[i]})}
   if(d>0){up++;if(!best||d>best.d)best={n,d}}
-  const tag=d==null?'<u class="eq">nueva</u>':d>0?`<u>+${d}</u>`:d===0?'<u class="eq">igual</u>':`<u class="eq">${d}</u>`;
-  list+=`<div><span>${esc(n)}</span><em>${esc(today.map(v=>v??'–').join('·'))}</em>${tag}</div>`;
+  const tag=d==null?'<u class="t-new">nueva</u>':d>0?`<u class="t-up">+${d}</u>`:d===0?'<u class="t-eq">igual</u>':`<u class="t-eq">−${-d}</u>`;
+  list+=`<div><b>${esc(n)}</b><span><i>${esc(today.map(v=>v??'–').join('·'))}</i>${tag}</span></div>`;
  }
  const min=Math.round((s.t1-s.t0)/60000);
  const withPrev=names.filter(n=>lastFor(n,s.id)).length;
@@ -797,14 +827,15 @@ function finish(manual,conf){
  if(withPrev){line=`Subiste en ${up} de ${withPrev} ejercicios.`+(best?` Lo mejor: ${best.n}, ${best.d} más.`:'');txt+=' '+line}
  else{line='Primera vez con esta sesión: ya tienes tu marca para la próxima.';txt+=' '+line}
  say(txt+(manual?'':' Buen trabajo.'));
- $('#donebox').innerHTML=`<div class="top"></div>
-  <div class="stage" style="flex:0 0 auto;height:min(32vh,270px)"><div class="mu" id="dMu"></div></div>
-  <span class="chip c">${I.star} ${esc(mins)} · ${s.sets.length} series</span>
-  <h2 class="center" style="margin-top:12px">¡Terminaste!</h2>
-  <p class="sub center">${esc(line)}</p>
-  <div class="list">${list||'<div><span>No se anotó ninguna serie.</span></div>'}</div>
-  <div class="btns" style="padding-bottom:8px"><button class="btn p" id="backBtn">Listo</button></div>`;
- mu($('#dMu'),G.celebra);
+ $('#donebox').innerHTML=`
+  <div class="stage"><div class="mu" id="dMu"></div></div>
+  <div class="fin">
+   <h2>¡Terminaste!</h2>
+   <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${s.sets.length}</div><span>series</span></div></div>
+   <div class="strip">${list||'<div><b>No se anotó ninguna serie.</b></div>'}</div>
+   <div class="btns"><button class="btn p sm" id="backBtn">Listo</button></div>
+  </div>`;
+ mu($('#dMu'),G.podio);
  $('#backBtn').onclick=()=>{renderHome();view('home','cielo')};
  setPhase('done',{});
 }
@@ -931,19 +962,21 @@ function renderHome(){
  $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
  const info=`${capi(PLAN[k].s)} · ${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
  if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
-  mu($('#homeMu'),G.descansa);
-  $('#hTitle').textContent='Hoy ya entrenaste';
-  $('#hSub').textContent=`Lo que sigue: ${PLAN[k].t}. ${info}.`;
-  $('#startBtn').textContent='Entrenar igual';
+  $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
+  $('#hTitle').textContent='Hoy ya entrenaste ✓';
+  $('#hSub').textContent='';
+  $('#startBtn').textContent='Entrenar igual';$('#startBtn').className='btn s sm';
  }else{
+  $('#home').dataset.mood='todo';$('#startBtn').className='btn p';
   mu($('#homeMu'),G.saluda);
   $('#hTitle').textContent=PLAN[k].t;
   $('#hSub').textContent=info;
   $('#startBtn').textContent='Empezar';
  }
- renderMore(p);micNote();
+ renderMore(p,k,info);micNote();
 }
-function renderMore(p){
+function renderMore(p,k,info){
+ if(k)$('#mNext').textContent=`${PLAN[k].t} · ${info}`;
  const n=doneDays().length;
  $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
   renderHist();
