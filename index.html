@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Coach de entreno</title>
+<title>Shazam</title>
 <meta name="claude:search" content="Entrenador por voz para una rutina de calistenia en casa con aros, barra y ligas. Un muñeco tierno muestra cómo se hace cada ejercicio, una pantalla a la vez y en colores pastel: dice cuándo empezar cada serie, cuenta los descansos, pregunta cuántas repeticiones hiciste y guarda el historial para compararlo con la sesión anterior.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shazam">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-180.png">
 <meta name="theme-color" content="#EDF5FF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +36,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .scr{position:fixed;inset:0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
   padding:max(14px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,var(--c2) 0%,color-mix(in srgb,var(--c1) 50%,var(--c2)) 100%);overflow:hidden}
-body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=choose] #choose,body[data-view=more] #more,body[data-view=run] #run{display:flex}
+body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run{display:flex}
 
 .top{display:flex;align-items:center;gap:14px;height:48px;flex:none}
 .ib{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;position:relative}
@@ -45,7 +48,6 @@ body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic
 .prog i{flex:1;height:8px;border-radius:4px;background:rgba(46,42,59,.12)}
 .prog i.on{background:var(--ink)} .prog i.half{background:linear-gradient(90deg,var(--ink) 50%,rgba(46,42,59,.12) 50%)}
 .sp{flex:1}
-.date{font-size:18px;font-weight:700;color:var(--mute)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* El muñeco: 3 cuadros apilados (o una pose de guía que respira) */
@@ -103,22 +105,36 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .opt b{font-size:20px;font-weight:900;display:block}
 .opt span{font-size:15px;font-weight:700;color:var(--mute)}
 .opt.on{background:var(--ink);color:var(--cream)} .opt.on span{color:rgba(255,248,241,.7)}
-#more{overflow:auto;display:none}
-body[data-view=more] #more{display:block}
-#more section{background:rgba(255,255,255,.8);border-radius:24px;padding:18px 18px 16px;margin-top:14px}
-#more h3{font-size:20px;font-weight:900;margin-bottom:8px}
-#more p,#more li{font-size:15px;font-weight:700;color:var(--mute);line-height:1.4}
+.lst{overflow:auto}
+.ttl{margin-top:14px}
+.opt>div{flex:1}
+.opt .ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c1);display:grid;place-items:center}
+.opt .ic svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.opt .chev{flex:none;width:18px;height:18px;stroke:var(--mute);stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.list div.pl span,.list div.say span{white-space:normal;overflow:visible}
+.list div small{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-top:2px}
+.list div.say{display:block}
+.list div.say b{display:block;font-size:19px;font-weight:900}
+.list div.say span{display:block;color:var(--mute);font-weight:700;font-size:15px;line-height:1.35;margin-top:2px}
+.days{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.day{background:rgba(255,255,255,.8);border-radius:24px;padding:0 20px}
+.day summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;flex-direction:column;gap:2px}
+.day summary::-webkit-details-marker{display:none}
+.day summary b{font-size:19px;font-weight:900}
+.day summary span{font-size:15px;font-weight:700;color:var(--mute)}
+.day .btn{height:56px;font-size:18px;margin:8px 0 16px;background:var(--c2)}
+.day .btn.warn{background:#FFC9DE}
+.card{background:rgba(255,255,255,.8);border-radius:24px;padding:4px 20px 20px;margin-top:16px}
+.card .sub{font-size:16px}
 .rows>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(46,42,59,.08);font-size:16px;font-weight:800}
 .rows>div:last-child{border:0}
 .rows small{display:block;font-size:13px;color:var(--mute);font-weight:700}
 .rows em{font-style:normal;margin-left:auto;color:var(--mute);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cmds{list-style:none;padding:0;display:grid;gap:10px}
 .cmds b{color:var(--ink);font-size:17px;font-weight:900}
-details{border-bottom:1px solid rgba(46,42,59,.08)}
-summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:15px}
-.f{display:grid;gap:6px;font-size:14px;font-weight:800;color:var(--mute);margin-top:12px}
+.f{display:grid;gap:6px;font-size:16px;font-weight:800;color:var(--mute);margin-top:12px}
 .f input,.f select{min-height:48px;font-size:16px;padding:8px 12px;border-radius:14px;border:0;background:var(--c2);color:var(--ink);font-weight:700}
-.ck{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:16px;font-weight:800}
+.ck{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:18px;font-weight:800}
 .ck input{width:24px;height:24px;accent-color:var(--ink)}
 .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:22px;background:var(--c2);font-weight:800;font-size:15px}
 
@@ -142,13 +158,11 @@ summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:15px}
 
 <!-- Inicio -->
 <main id="home" class="scr">
-  <div class="top"><span class="date" id="fecha"></span><span class="sp"></span><button class="ib" id="moreBtn" aria-label="Más: historial y ajustes"></button></div>
+  <div class="top"><span class="chip" id="hChip"></span><span class="sp"></span><button class="ib" id="moreBtn" aria-label="Más: historial y ajustes"></button></div>
   <div class="stage"><div class="mu" id="homeMu"></div></div>
-  <span class="chip" id="hChip"></span>
-  <h2 id="hTitle" style="margin-top:12px">Cargando…</h2>
+  <h2 id="hTitle">Cargando…</h2>
   <p class="sub" id="hSub"></p>
   <div class="btns"><button class="btn p" id="startBtn">Empezar</button><button class="btn s" id="resumeBtn" hidden>Retomar donde quedé</button></div>
-  <button class="hint" id="otherBtn">Otro entrenamiento</button>
 </main>
 
 <!-- Pregunta: sueño -->
@@ -169,44 +183,74 @@ summary{cursor:pointer;padding:12px 0;font-weight:800;font-size:15px}
   <div class="btns"><button class="btn p" id="micYes">Sí, escúchame</button><button class="btn s" id="micNo">Prefiero tocar</button></div>
 </section>
 
-<!-- Elegir otra sesión -->
-<section id="choose" class="scr">
+<!-- Más: menú -->
+<section id="more" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 style="margin-top:14px">¿Qué entrenas hoy?</h2>
-  <div class="opts" id="opts"></div>
+  <h2 class="ttl">Más</h2>
+  <div class="opts">
+    <button class="opt" data-go="days"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div><span data-i="chev"></span></button>
+    <button class="opt" data-go="planScr"><span class="ic" data-i="list"></span><div><b id="mPlan">La sesión</b><span>Ejercicios y metas</span></div><span data-i="chev"></span></button>
+    <button class="opt" data-go="cmds"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div><span data-i="chev"></span></button>
+    <button class="opt" data-go="set"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Cómo te habla y si te escucha</span></div><span data-i="chev"></span></button>
+  </div>
 </section>
 
-<!-- Más: la sesión, historial, comandos y ajustes -->
-<section id="more" class="scr">
-  <div class="top"><button class="ib back" aria-label="Volver"></button><h2 style="font-size:26px">Más</h2></div>
-  <section><h3 id="listTitle">La sesión, serie por serie</h3><div class="rows" id="plan"></div></section>
-  <section><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">Historial</h3><button class="mini" id="copyBtn">Copiar historial</button></div><div id="hist"></div></section>
-  <section><h3>Lo que le puedes decir</h3>
-    <ul class="cmds">
-      <li><b>«diez»</b><br>Al terminar la serie, dile el número. Termina la serie y la anota.</li>
-      <li><b>«listo»</b><br>Terminaste. Te pregunta cuántas; si no contestas, anota la meta.</li>
-      <li><b>«las mismas»</b><br>Hiciste justo la meta.</li>
-      <li><b>«más tiempo»</b><br>Treinta segundos más de descanso.</li>
-      <li><b>«siguiente»</b><br>Cortas el descanso y empiezas ya.</li>
-      <li><b>«pausa» / «sigue»</b><br>Congela todo y lo retoma.</li>
-      <li><b>«saltar ejercicio»</b><br>Pasa al siguiente ejercicio.</li>
-      <li><b>«nota liga verde»</b><br>Guarda un ajuste del ejercicio y te lo recuerda la próxima vez.</li>
-      <li><b>«repite»</b><br>Vuelve a decir qué toca.</li>
-      <li><b>«terminar entrenamiento»</b><br>Cierra la sesión y te da el resumen.</li>
-    </ul>
-    <p style="margin-top:10px">En el descanso, si dices un número, corrige la última serie.</p>
-  </section>
-  <section><h3>Ajustes</h3>
-    <p id="micnote"></p>
-    <label class="f">Día 1 del plan<input type="date" id="sStart"></label>
+<!-- Tus días: borrar o agregar -->
+<section id="days" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><button class="mini" id="copyBtn">Copiar</button></div>
+  <h2 class="ttl">Tus días</h2>
+  <p class="sub" id="dSub"></p>
+  <div class="btns"><button class="btn s" id="addBtn"></button></div>
+  <div class="days" id="hist"></div>
+  <p class="note center" id="autoNote" style="margin-top:12px">* número que anoté solo porque no te escuché.</p>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- La sesión, serie por serie -->
+<section id="planScr" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl" id="listTitle"></h2>
+  <p class="sub" id="planSub"></p>
+  <div class="list" id="planList"></div>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Lo que le puedes decir -->
+<section id="cmds" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl">Lo que le puedes decir</h2>
+  <p class="sub">En el descanso, si dices un número, corrige la última serie.</p>
+  <div class="list">
+    <div class="say"><b>«diez»</b><span>Al terminar la serie, dile el número. La termina y la anota.</span></div>
+    <div class="say"><b>«listo»</b><span>Terminaste. Te pregunta cuántas; si no contestas, anota la meta.</span></div>
+    <div class="say"><b>«las mismas»</b><span>Hiciste justo la meta.</span></div>
+    <div class="say"><b>«más tiempo»</b><span>Treinta segundos más de descanso.</span></div>
+    <div class="say"><b>«siguiente»</b><span>Cortas el descanso y empiezas ya.</span></div>
+    <div class="say"><b>«pausa» · «sigue»</b><span>Congela todo y lo retoma.</span></div>
+    <div class="say"><b>«saltar ejercicio»</b><span>Pasa al siguiente ejercicio.</span></div>
+    <div class="say"><b>«nota liga verde»</b><span>Guarda un ajuste del ejercicio y te lo recuerda la próxima vez.</span></div>
+    <div class="say"><b>«repite»</b><span>Vuelve a decir qué toca.</span></div>
+    <div class="say"><b>«terminar entrenamiento»</b><span>Cierra la sesión y te da el resumen.</span></div>
+  </div>
+  <div style="height:24px;flex:none"></div>
+</section>
+
+<!-- Voz y micrófono -->
+<section id="set" class="scr lst">
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <h2 class="ttl">Voz y micrófono</h2>
+  <div class="card">
     <label class="f">Voz<select id="sVoice"></select></label>
     <label class="f">Velocidad de la voz<input type="range" id="sRate" min="0.8" max="1.3" step="0.05"></label>
-    <label class="f">Segundos para responder cuántas<select id="sAsk"><option>6</option><option>8</option><option>10</option><option>15</option></select></label>
+    <label class="f">Segundos para decir cuántas<select id="sAsk"><option>6</option><option>8</option><option>10</option><option>15</option></select></label>
+  </div>
+  <div class="card">
     <label class="ck"><input type="checkbox" id="sMic"> Escucharme por el micrófono</label>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="mini" id="testBtn">Probar la voz</button><button class="mini" id="micTestBtn">Probar micrófono</button></div>
-    <p id="micTestOut" style="margin-top:8px"></p>
-  </section>
-  <div style="height:24px"></div>
+    <p class="sub" id="micnote"></p>
+  </div>
+  <div class="btns"><button class="btn s" id="testBtn">Probar la voz</button><button class="btn s" id="micTestBtn">Probar el micrófono</button></div>
+  <p class="sub center" id="micTestOut"></p>
+  <div style="height:24px;flex:none"></div>
 </section>
 
 <!-- Entreno -->
@@ -246,9 +290,14 @@ const I={
  glass:'<svg viewBox="0 0 20 20"><path d="M5 2.5h10M5 17.5h10M6 2.5c0 4 8 4 8 7.5s-8 3.5-8 7.5M14 2.5c0 4-8 4-8 7.5s8 3.5 8 7.5" stroke="#4E95E0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
  check:'<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#3FB98A"/><path d="M6 10.5l2.6 2.6L14 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  moon:'<svg viewBox="0 0 20 20"><path d="M15.5 12.5A6.5 6.5 0 017.5 4.5a6.5 6.5 0 108 8z" fill="#7C748A"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01"/></svg>',
+ talk:'<svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3v-3H5a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
  star:'<svg viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#F57FAA"/></svg>',
 };
-document.querySelectorAll('.ib.back').forEach(b=>b.innerHTML=I.back);
+document.querySelectorAll('.ib.back,.ib.up').forEach(b=>b.innerHTML=I.back);document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=I[b.dataset.i]);
 $('#moreBtn').innerHTML=I.dots;$('#pauseBtn').innerHTML=I.pause;$('#micPill').insertAdjacentHTML('afterbegin',I.ear);
 
 /* ---------- Color de cada pantalla ---------- */
@@ -354,21 +403,25 @@ const saveSession=s=>{const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sess
 let lowSleep=false;
 
 /* ---------- Plan del día ---------- */
-const dayNum=d=>Math.floor((parseYmd(ymd(d))-parseYmd(S.start))/864e5)+1;
+/* Un día = un entreno hecho. No cuenta el calendario: si pasan días sin entrenar, te toca el siguiente. */
+const DAYS=['A','PA','B','PB','A','PA','B','PB','C','A','PA','B','PB','C','A','PA','B','PB','C','A','PA'];
+const TOTAL=DAYS.length,ROT=['A','PA','B','PB','C'];
+const keyOfDay=n=>n<=TOTAL?DAYS[n-1]:ROT[(n-TOTAL+1)%5];
+const counts=s=>!s.del&&(s.manual||s.sets.length>0)&&(s.t1||s.date!==ymd(new Date()));
+const doneDays=()=>S.sessions.filter(counts).sort((a,b)=>a.t0-b.t0);
+const nextDay=()=>doneDays().length+1;
 function phaseOf(day){
- if(day<=7)return{k:1,t:'Semana 1 · adaptación',rir:'Deja 3 repeticiones en reserva.'};
- if(day<=14)return{k:2,t:'Semana 2 · acumulación',rir:'Deja 2 repeticiones en reserva.'};
- if(day<=21)return{k:3,t:'Semana 3 · acumulación alta',rir:'Deja 1 en reserva; en los accesorios, la última serie va al fallo.'};
- if(day<=27)return{k:4,t:'Semana 4 · intensificación',rir:'La última serie de cada ejercicio va al fallo.'};
- if(day<=30)return{k:5,t:'Días 28 a 30 · puesta a punto',rir:'La mitad de series y sin llegar al fallo.'};
- return{k:3,t:'Después del día 30 · mantenimiento',rir:'Deja 1 repetición en reserva.'};
+ if(day<=4)return{k:1,t:'Semana 1 · adaptación',rir:'Deja 3 repeticiones en reserva.'};
+ if(day<=9)return{k:2,t:'Semana 2 · acumulación',rir:'Deja 2 repeticiones en reserva.'};
+ if(day<=14)return{k:3,t:'Semana 3 · acumulación alta',rir:'Deja 1 en reserva; en los accesorios, la última serie va al fallo.'};
+ if(day<=19)return{k:4,t:'Semana 4 · intensificación',rir:'La última serie de cada ejercicio va al fallo.'};
+ if(day<=21)return{k:5,t:'Días 20 y 21 · puesta a punto',rir:'La mitad de series y sin llegar al fallo.'};
+ return{k:3,t:'Después del día 21 · mantenimiento',rir:'Deja 1 repetición en reserva.'};
 }
-function keyFor(d,day){const w=d.getDay();const k=WEEK[w]||null;if(k==='C'&&phaseOf(day).k===1)return null;return k}
-function restMsg(d,day){const w=d.getDay();if(w===3)return'Descanso activo: 12,000 pasos y 10 minutos de movilidad.';if(w===0)return'Descanso total: fotos y preparar la comida.';if(w===6&&phaseOf(day).k===1)return'La semana 1 va sin Torso C: hoy descansas.';return'Hoy descansas.'}
 function setsFor(e,p){if(e.fallo)return p.k===5?1:2;if(p.k===1)return Math.min(e.s,3);if(p.k===2)return e.s;if(p.k===5)return Math.ceil(e.s/2);return Math.max(e.s,4)}
 function lastFor(name,skipId){
  const ss=[...S.sessions].sort((a,b)=>b.t0-a.t0);
- for(const s of ss){if(s.id===skipId)continue;const v=[];for(const x of s.sets)if(x.ex===name)v[x.i]=x.v;if(v.length)return v.map(x=>x??0)}
+ for(const s of ss){if(s.id===skipId||s.del)continue;const v=[];for(const x of s.sets)if(x.ex===name)v[x.i]=x.v;if(v.length)return v.map(x=>x??0)}
  return null;
 }
 function targetFor(e,i,skipId){
@@ -497,7 +550,7 @@ const isFull=k=>{const a=run.q[k],b=run.q[k-1];return!b||b.ex.n!==a.ex.n&&!(a.pa
 
 function startSession(key,resume){
  unlockAudio();
- const today=new Date(),day=dayNum(today),p=phaseOf(day),low=lowSleep;
+ const today=new Date(),day=nextDay(),p=phaseOf(day),low=lowSleep;
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,t0:Date.now(),t1:0,low,sets:[],k:0};
  Object.assign(run,{active:true,sess,q:buildQueue(key,p,sess.low,sess.id),k:resume?Math.min(sess.k,999):0,paused:false});
  if(run.k>=run.q.length)run.k=run.q.length-1;
@@ -726,71 +779,80 @@ function paint(){
 let sel;
 function estMin(q){return Math.round((300+q.reduce((a,s)=>a+(s.ex.seg?(s.target||30)*(s.ex.lado?2:1):(s.target||10)*3.5*(s.ex.lado?2:1))+s.rest,0))/60)}
 function renderHome(){
- const today=new Date(),day=dayNum(today),p=phaseOf(day),k=keyFor(today,day);
- if(sel===undefined)sel=k;
- $('#fecha').textContent=capi(DIAS[today.getDay()])+' '+dmy(ymd(today)).slice(0,5);
- $('#hChip').innerHTML=`${I.day} `+(day<1?`Empieza el ${dmy(S.start).slice(0,5)}`:day>30?`Día ${day} · ya pasaron los 30`:`Día ${day} de 30`);
- const last=[...S.sessions].sort((a,b)=>b.t0-a.t0)[0];
- const canResume=last&&!last.t1&&last.date===ymd(today)&&PLAN[last.key]&&last.sets.length>0;
- $('#resumeBtn').hidden=!canResume;
- if(!sel){
+ const today=ymd(new Date()),done=doneDays(),day=done.length+1,p=phaseOf(day),k=keyOfDay(day);
+ sel=k;
+ $('#hChip').innerHTML=`${I.day} `+(day<=TOTAL?`Día ${day} de ${TOTAL}`:`Día ${day} · mantenimiento`);
+ const last=S.sessions.filter(s=>!s.del).sort((a,b)=>b.t0-a.t0)[0];
+ const canResume=!!(last&&!last.t1&&last.date===today&&PLAN[last.key]&&last.sets.length>0);
+ $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
+ const info=`${capi(PLAN[k].s)} · ${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
+ if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
   mu($('#homeMu'),G.descansa);
-  $('#hTitle').textContent='Hoy descansas';
-  $('#hSub').textContent=restMsg(today,day).replace(/^Hoy descansas\.$/,'Recupera para la próxima sesión.');
+  $('#hTitle').textContent='Hoy ya entrenaste';
+  $('#hSub').textContent=`Lo que sigue: ${PLAN[k].t}. ${info}.`;
   $('#startBtn').textContent='Entrenar igual';
  }else{
   mu($('#homeMu'),G.saluda);
-  const q=buildQueue(sel,p,false);
-  $('#hTitle').textContent=`${sel===k?'Hoy toca':'Vas a hacer'} ${PLAN[sel].t}`;
-  $('#hSub').textContent=`${capi(PLAN[sel].s)} · ${PLAN[sel].ex.length} ejercicios · ${estMin(q)} min`;
+  $('#hTitle').textContent=PLAN[k].t;
+  $('#hSub').textContent=info;
   $('#startBtn').textContent='Empezar';
  }
  renderMore(p);micNote();
 }
-function renderChoose(){
- const p=phaseOf(dayNum(new Date()));
- $('#opts').innerHTML=Object.keys(PLAN).map(x=>{const q=buildQueue(x,p,false);return`<button class="opt${x===sel?' on':''}" data-k="${x}"><div><b>${PLAN[x].t}</b><span>${capi(PLAN[x].s)} · ${estMin(q)} min</span></div></button>`}).join('');
-}
 function renderMore(p){
- const tb=$('#plan');
- if(!sel){$('#listTitle').textContent='Hoy no hay series';tb.innerHTML='<p>Si igual quieres entrenar, elige una sesión en «Otro entrenamiento».</p>'}
- else{
-  const q=buildQueue(sel,p,false);
-  $('#listTitle').textContent=`${PLAN[sel].t}, serie por serie`;
-  tb.innerHTML=PLAN[sel].ex.map(e=>{
-   const parts=e.ss?[e,{...e,n:e.ss,tip:'en superserie con '+e.n}]:[e];
-   return parts.map(x=>{const n=q.filter(s=>s.ex.n===x.n).length;const t=targetFor(x,0);const prev=lastFor(x.n);const note=S.notes[x.n];
-    const sub=[x.tip,note&&'nota: '+note,prev&&'la vez pasada '+prev.join('·')].filter(Boolean).join(' · ');
-    return`<div><span>${esc(x.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${n} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}</em></div>`}).join('');
-  }).join('');
- }
+ const n=doneDays().length;
+ $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
+ $('#mPlan').textContent=PLAN[sel].t;
+ const q=buildQueue(sel,p,false);
+ $('#listTitle').textContent=PLAN[sel].t;
+ $('#planSub').textContent=`${p.t}. ${p.rir}`;
+ $('#planList').innerHTML=PLAN[sel].ex.map(e=>{
+  const parts=e.ss?[e,{...e,n:e.ss,tip:'en superserie con '+e.n}]:[e];
+  return parts.map(x=>{const c=q.filter(s=>s.ex.n===x.n).length;const t=targetFor(x,0);const prev=lastFor(x.n);const note=S.notes[x.n];
+   const sub=[x.tip,note&&'nota: '+note,prev&&'la vez pasada '+prev.join('·')].filter(Boolean).join(' · ');
+   return`<div class="pl"><span>${esc(x.n)}${sub?`<small>${esc(sub)}</small>`:''}</span><em>${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}</em></div>`}).join('');
+ }).join('');
  renderHist();
 }
 function renderHist(){
- const ss=[...S.sessions].sort((a,b)=>b.t0-a.t0).slice(0,20);
- if(!ss.length){$('#hist').innerHTML='<p style="margin-top:8px">Todavía no hay sesiones. Al terminar la primera, aparece aquí con cada serie.</p>';return}
- $('#hist').innerHTML=ss.map(s=>{
+ const done=doneDays(),n=done.length,next=n+1;
+ $('#dSub').textContent=(n?`Llevas ${n===1?'1 día':n+' días'}. `:'')+`Te toca el Día ${next}: ${PLAN[keyOfDay(next)].t}.`;
+ $('#addBtn').textContent=`Ya hice el Día ${next} sin la app`;
+ $('#hist').innerHTML=done.map((s,i)=>[s,i+1]).reverse().map(([s,d])=>{
   const names=[...new Set(s.sets.map(x=>x.ex))];
-  const min=s.t1?Math.round((s.t1-s.t0)/60000)+' min':'sin terminar';
-  const rows=names.map(n=>{const v=[];for(const x of s.sets)if(x.ex===n)v[x.i]=x.v+(x.auto?'*':'');return`<div><span>${esc(n)}</span><em>${esc(v.map(x=>x??'–').join(' · '))}</em></div>`}).join('');
-  const d=parseYmd(s.date);
-  return`<details><summary>${DIAS[d.getDay()].slice(0,3)} ${esc(dmy(s.date))} · ${esc(PLAN[s.key]?PLAN[s.key].t:s.key)} · ${esc(min)} · ${esc(s.sets.length)} series</summary><div class="rows">${rows||'<p>Sin series</p>'}</div></details>`;
- }).join('')+'<p style="margin-top:8px;font-size:13px">* número que anoté solo porque no te escuché.</p>';
+  const rows=names.map(nm=>{const v=[];for(const x of s.sets)if(x.ex===nm)v[x.i]=x.v+(x.auto?'*':'');return`<div><span>${esc(nm)}</span><em>${esc(v.map(x=>x??'–').join(' · '))}</em></div>`}).join('');
+  const dt=parseYmd(s.date);
+  const meta=[DIAS[dt.getDay()].slice(0,3)+' '+dmy(s.date).slice(0,5),s.manual?'anotado a mano':s.t1?Math.round((s.t1-s.t0)/60000)+' min':'sin terminar',s.manual?'':s.sets.length+(s.sets.length===1?' serie':' series')].filter(Boolean).join(' · ');
+  return`<details class="day"><summary><b>Día ${d} · ${esc(PLAN[s.key]?PLAN[s.key].t:s.key)}</b><span>${esc(meta)}</span></summary>${rows?`<div class="rows">${rows}</div>`:''}<button class="btn" data-del="${esc(s.id)}">Borrar este día</button></details>`;
+ }).join('');
+ $('#autoNote').hidden=!done.some(s=>s.sets.some(x=>x.auto));
 }
 function histText(){
- return[...S.sessions].sort((a,b)=>a.t0-b.t0).map(s=>{
+ return doneDays().map((s,i)=>{
   const names=[...new Set(s.sets.map(x=>x.ex))];
-  return`${dmy(s.date)} ${PLAN[s.key]?PLAN[s.key].t:s.key} (día ${s.day})\n`+names.map(n=>{const v=[];for(const x of s.sets)if(x.ex===n)v[x.i]=x.v;return`  ${n}: ${v.join(', ')}`}).join('\n');
+  return`Día ${i+1} · ${dmy(s.date)} · ${PLAN[s.key]?PLAN[s.key].t:s.key}${s.manual?' (anotado a mano)':''}\n`+names.map(n=>{const v=[];for(const x of s.sets)if(x.ex===n)v[x.i]=x.v;return`  ${n}: ${v.join(', ')}`}).join('\n');
  }).join('\n\n');
 }
 
 /* ---------- Eventos ---------- */
 function goHome(){renderHome();view('home','cielo')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
-$('#startBtn').addEventListener('click',()=>{unlockAudio();if(!sel){renderChoose();view('choose','cielo');return}mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
-$('#otherBtn').addEventListener('click',()=>{renderChoose();view('choose','cielo')});
-$('#moreBtn').addEventListener('click',()=>{view('more','crema');$('#more').scrollTop=0});
-$('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;sel=b.dataset.k;goHome()});
+$('#startBtn').addEventListener('click',()=>{unlockAudio();mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
+$('#moreBtn').addEventListener('click',()=>{renderHome();view('more','crema');$('#more').scrollTop=0});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();view(v,'crema');$('#'+v).scrollTop=0}));
+document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>view('more','crema')));
+$('#hist').addEventListener('click',e=>{
+ const b=e.target.closest('[data-del]');if(!b)return;
+ if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Toca otra vez para borrarlo';setTimeout(()=>{if(b.isConnected){b.classList.remove('warn');b.textContent='Borrar este día'}},4000);return}
+ const s=S.sessions.find(x=>x.id===b.dataset.del);if(s){s.del=true;saveSession(s)}
+ renderHome();
+});
+$('#addBtn').addEventListener('click',()=>{
+ const n=nextDay(),t=Date.now(),d=ymd(new Date());
+ saveSession({id:d+'-m'+t,date:d,key:keyOfDay(n),day:n,t0:t,t1:t,low:false,sets:[],k:0,manual:true});
+ renderHome();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!run.active&&document.body.dataset.view==='home')renderHome()});
 function afterSleep(low){lowSleep=low;if(!S.micAsked&&micPossible()){mu($('#micMu'),G.escucha);view('mic','mante');return}startSession(sel)}
 $('#sleepYes').addEventListener('click',()=>afterSleep(false));
 $('#sleepNo').addEventListener('click',()=>afterSleep(true));
@@ -827,9 +889,8 @@ $('#rBtns').addEventListener('click',e=>{
 });
 $('#pauseBtn').addEventListener('click',()=>{if(run.active)run.paused?resume():pause()});
 $('#micPill').addEventListener('click',()=>{if(!mic.on&&run.active)startMic()});
-$('#copyBtn').addEventListener('click',async()=>{const b=$('#copyBtn');try{await navigator.clipboard.writeText(histText()||'Sin sesiones');b.textContent='Copiado'}catch(_){b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar historial',2000)});
-$('#sStart').value=S.start;$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
-$('#sStart').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;saveSettings();sel=undefined;renderHome()}});
+$('#copyBtn').addEventListener('click',async()=>{const b=$('#copyBtn');try{await navigator.clipboard.writeText(histText()||'Sin días');b.textContent='Copiado'}catch(_){b.textContent='No se pudo'}setTimeout(()=>b.textContent='Copiar',2000)});
+$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
 $('#sRate').addEventListener('change',e=>{S.rate=+e.target.value;saveSettings()});
 $('#sAsk').addEventListener('change',e=>{S.ask=+e.target.value;saveSettings()});
 $('#sMic').addEventListener('change',e=>{S.mic=e.target.checked;S.micAsked=true;saveSettings();micNote()});
@@ -853,9 +914,9 @@ if(inArtifact){
   try{
    const [a,c]=await Promise.all([db.doc('ajustes/main').get(),db.collection('sesiones').get()]);
    if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},u:x.u})}}
-   for(const d of c.docs){const s=d.data();if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push({...s,sets:[...s.sets]});else if((s.sets.length>S.sessions[i].sets.length)||(s.t1&&!S.sessions[i].t1))S.sessions[i]={...s,sets:[...s.sets]}}
+   for(const d of c.docs){const s=d.data();if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push({...s,sets:[...s.sets]});else if((s.del&&!S.sessions[i].del)||(s.sets.length>S.sessions[i].sets.length)||(s.t1&&!S.sessions[i].t1))S.sessions[i]={...s,sets:[...s.sets]}}
    for(const s of S.sessions)if(!c.docs.some(d=>d.id===s.id))dbSet('sesiones/'+s.id,s);
-   saveLocal();$('#sStart').value=S.start;$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
+   saveLocal();$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
    if(!run.active)renderHome();
   }catch(_){}
  }).catch(()=>{});
