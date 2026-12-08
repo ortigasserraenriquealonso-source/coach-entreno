@@ -1304,8 +1304,9 @@ $('#pSave').addEventListener('click',()=>{
  renderBody(adj?`Lo ajusté a ${semTxt(M.sem)} para que sea sano.`:'');
 });
 $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;$('#cuerpo').scrollTop=0});
+// La lámina se baja y se decodifica al abrir la app, no al entrar a Progreso
+{const h=$('#bHero');h.decoding='sync';h.src='cuadros/cuerpo-cinta.webp'+IV;h.decode&&h.decode().catch(()=>{})}
 function renderBody(msg){
- $('#bHero').src='cuadros/cuerpo-cinta.webp'+IV;
  const B=bodyNow();
  if(!B){fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;return}
  $('#bForm').hidden=true;$('#bMain').hidden=false;$('#bEdit').hidden=false;
@@ -1363,7 +1364,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.6';
+const APPV='2026-12-08.7';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
