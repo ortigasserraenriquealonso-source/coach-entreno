@@ -1045,7 +1045,7 @@ function renderMore(p,k,info){
  if(k)$('#mNext').textContent=`${PLAN[k].t} · ${info}`;
  const n=doneDays().length;
  const b=bodyList(),lb=b[b.length-1];$('#mBody').textContent=lb?[lb.kg&&num(lb.kg)+' kg',lb.cm&&num(lb.cm)+' cm de cintura'].filter(Boolean).join(' · '):'Peso, cintura y altura';
- $('#mCopy').textContent=copyAge();
+ $('#mCopy').textContent=copyAge();$('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
  $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
   renderHist();
 }
