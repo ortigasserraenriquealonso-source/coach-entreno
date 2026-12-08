@@ -624,7 +624,7 @@ const sameRe=/\b(las mismas|los mismos|lo mismo|igual|la meta|como la vez pasada
 function numIn(t){const st=cur();if(sameRe.test(t))return st.target??lastVal(st)??0;return parseNum(t)}
 
 /* ---------- Motor del entreno ---------- */
-const run={active:false,q:[],k:0,phase:'',t0:0,dur:0,paused:false,pauseAt:0,cues:[],onEnd:null,sess:null,warm:0,side:0,askVal:0,touched:false,label:''};
+const run={active:false,q:[],k:0,phase:'',t0:0,dur:0,paused:false,pauseAt:0,cues:[],onEnd:null,sess:null,warm:0,side:0,askVal:0,touched:false,label:'',ans:0};
 let SPEED=1;
 const cur=()=>run.q[run.k];
 const now=()=>performance.now();
@@ -692,10 +692,14 @@ function endWork(v){
  const st=cur();
  if(v!=null)return record(v,false);
  run.askVal=st.target??lastVal(st)??10;run.touched=false;
- const listen=mic.on;
- setPhase('ask',{dur:S.ask,label:'¿cuántas?',onEnd:()=>record(run.askVal,!run.touched&&listen)});
- if(listen)say(st.ex.lado?'¿Cuántas por pierna?':'¿Cuántas?').then(()=>{if(run.phase==='ask')run.t0=now()});
+ const listen=mic.on,last=run.k>=run.q.length-1;
+ /* El descanso de la serie corre desde ya: la pregunta dura todo el descanso y, al responder, sigue con el tiempo que queda.
+    La última serie no tiene descanso: se espera con un minuto como mínimo. */
+ setPhase('ask',{dur:last?Math.max(60,st.rest):st.rest,label:'¿cuántas?',cues:last?[]:restCues(st),onEnd:()=>record(run.askVal,!run.touched&&listen,'',true)});
+ if(listen)say(st.ex.lado?'¿Cuántas por pierna?':'¿Cuántas?');
 }
+/* Si eliges con la pregunta a punto de acabarse, te quedan al menos S.ask segundos para decidir */
+function grace(){const m=S.ask-remaining();if(m>0)run.dur+=m}
 function confirmText(st,v,auto){
  if(auto)return`No te escuché. Anoté ${v}.`;
  const pv=lastVal(st);const u=st.ex.seg?' segundos':'';
@@ -705,24 +709,30 @@ function confirmText(st,v,auto){
  if(d>0)return`${v}${u}. ${d===1&&!u?'Una':d}${u} más que la vez pasada.`;
  return`${v}${u}. ${-d}${u} menos que la vez pasada. Tranquilo, sigue.`;
 }
-function record(v,auto,pre=''){
+function record(v,auto,pre='',ended){
  const st=cur();
  run.sess.sets=run.sess.sets.filter(x=>!(x.ex===st.ex.n&&x.i===st.i));
  run.sess.sets.push({ex:st.ex.n,i:st.i,v,u:st.ex.seg?'s':'r',auto:!!auto,t:Date.now()});
  run.sess.k=run.k+1;saveSession(run.sess);SND.anotado();
  const conf=pre+confirmText(st,v,auto);
  if(run.k>=run.q.length-1)return finish(false,conf);
- startRest(conf);
+ startRest(conf,ended);
 }
-function startRest(conf){
- const st=cur(),nx=run.q[run.k+1],full=isFull(run.k+1),d=st.rest;
- const at=Math.min(full?18:10,d-2);
- say(`${conf} ${d>=30&&!st.partner?'Descansa.':''}`);
- setPhase('rest',{dur:d,label:st.partner&&st.rest<=15?'cambia de ejercicio':'descanso',cues:[
-  d>=60&&{at:30,fn:()=>say('Treinta segundos.')},
-  {at,fn:()=>say(stepText(nx,full),true)},
-  {at:3,fn:countIn}],
-  onEnd:()=>{run.k++;startWork()}});
+function restCues(st){
+ const nx=run.q[run.k+1],full=isFull(run.k+1),d=st.rest,at=Math.min(full?18:10,d-2);
+ return[d>=60&&{at:30,fn:()=>say('Treinta segundos.')},{at,fn:()=>say(stepText(nx,full),true)},{at:3,fn:countIn}];
+}
+function startRest(conf,ended){
+ const st=cur(),label=st.partner&&st.rest<=15?'cambia de ejercicio':'descanso',onEnd=()=>{run.k++;startWork()};
+ if(run.phase==='ask'){
+  /* Viene de la pregunta: el descanso ya corre, se sigue con el mismo reloj y los mismos avisos */
+  if(ended){say(conf,true);return onEnd()}
+  say(`${conf} ${remaining()>=30&&!st.partner?'Descansa.':''}`);
+  run.ans=elapsed();run.phase='rest';run.label=label;run.onEnd=onEnd;return render();
+ }
+ run.ans=0;
+ say(`${conf} ${st.rest>=30&&!st.partner?'Descansa.':''}`);
+ setPhase('rest',{dur:st.rest,label,cues:restCues(st),onEnd});
 }
 function skipRest(){run.cues.forEach(c=>c.done=true);say('Vamos.');run.k++;startWork()}
 function skipExercise(){
@@ -796,7 +806,7 @@ function heard(raw){
   case'rest':{
    if(/\b(mas tiempo|minuto mas|un poco mas|treinta mas)\b/.test(t)){run.dur+=30;return say('Treinta segundos más.')}
    if(/\b(salta|saltar|siguiente|listo|ya|vamos|dale)\b/.test(t))return skipRest();
-   const n=parseNum(t);if(n!=null&&elapsed()<25)correctLast(n);return}
+   const n=parseNum(t);if(n!=null&&elapsed()-run.ans<25)correctLast(n);return}
  }
 }
 
@@ -857,7 +867,7 @@ function render(){
   infoH=askMore?`<div class="step"><button data-a="minus" aria-label="Una menos">−</button><div class="v" id="askv">${v}</div><button data-a="plus" aria-label="Una más">+</button></div>`
    :`<div class="nums">${opts.map(n=>`<button data-n="${n}" class="${n===v?'t':''}">${n}</button>`).join('')}</div>`;
   btnH=askMore?'<button class="btn p" data-a="save">Guardar</button>':'';
-  if(!askMore){hint.textContent='Otra cantidad';hint.style.marginTop='30px';hint.onclick=()=>{askMore=true;run.touched=true;run.t0=now();render()}}
+  if(!askMore){hint.textContent='Otra cantidad';hint.style.marginTop='30px';hint.onclick=()=>{askMore=true;run.touched=true;grace();render()}}
  }else if(p==='rest'){
   mu(mE,G.descansa);
   const x=run.sess.sets.find(s=>s.ex===st.ex.n&&s.i===st.i);
@@ -1071,8 +1081,8 @@ $('#rStage').addEventListener('click',primary);
 $('#rInfo').addEventListener('click',e=>{
  const n=e.target.closest('[data-n]');if(n&&run.phase==='ask'){run.askVal=+n.dataset.n;record(run.askVal,false);return}
  const a=e.target.closest('[data-a]');if(!a||run.phase!=='ask')return;
- if(a.dataset.a==='minus'){run.askVal=Math.max(0,run.askVal-1);run.touched=true;run.t0=now();paint()}
- if(a.dataset.a==='plus'){run.askVal++;run.touched=true;run.t0=now();paint()}
+ if(a.dataset.a==='minus'){run.askVal=Math.max(0,run.askVal-1);run.touched=true;grace();paint()}
+ if(a.dataset.a==='plus'){run.askVal++;run.touched=true;grace();paint()}
 });
 $('#rBtns').addEventListener('click',e=>{
  const a=e.target.closest('[data-a]');if(!a||!run.active)return;
