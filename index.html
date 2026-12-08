@@ -219,7 +219,31 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .f input,.f select{min-height:48px;font-size:16px;padding:8px 12px;border-radius:14px;border:0;background:var(--c2);color:var(--ink);font-weight:700}
 .ck{display:flex;gap:12px;align-items:center;margin-top:18px;font-size:18px;font-weight:800}
 .ck input{width:24px;height:24px;accent-color:var(--ink)}
-.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.duo2 input,.duo2 select{min-width:0;width:100%}
+.hero{margin:-6px -20px -18px;flex:none}
+.hero img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 100%)}
+.lbl{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tiles>div{background:rgba(255,255,255,.8);border-radius:20px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:2px}
+.tiles span{font-size:13px;font-weight:800;color:var(--mute);white-space:nowrap}
+.tiles b{font-size:22px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kcal{display:block;font-size:44px;font-weight:900;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.kcal span{font-size:inherit}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.macros div{background:var(--c2);border-radius:16px;padding:10px 12px}
+.macros b{display:block;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.macros span{font-size:13px;font-weight:800;color:var(--mute)}
+.gbar{margin-top:12px}
+.gbar .bt{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:var(--mute);white-space:nowrap}
+.gbar .bt b{color:var(--ink);font-weight:900}
+.gbar .tr{height:12px;border-radius:6px;background:var(--c2);margin-top:6px;overflow:hidden}
+.gbar .tr i{display:block;height:100%;border-radius:6px;background:#3FB98A;transition:width .6s}
+.gbar.mu .tr i{background:#8FB4F5}
+.btn.sm{min-width:0;width:100%;height:48px;font-size:16px;padding:0}
+.upd{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;font-size:15px;font-weight:800;color:var(--mute);flex:none}
+.upd button{font-weight:900;color:var(--ink);padding:10px 16px;border-radius:20px;background:rgba(255,255,255,.75)}
 .tri .f{font-size:14px}
 .tri input{min-width:0;width:100%;font-size:20px;font-weight:900;text-align:center}
 .chart{padding:16px 14px 10px}
@@ -305,11 +329,12 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="pills">
     <button class="pill" data-go="lib" style="--pc:#D7ECFF"><span class="ic" data-i="list"></span><div><b>Lo que sigue</b><span id="mNext"></span></div></button>
     <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
-    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Tu cuerpo</b><span id="mBody"></span></div></button>
+    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Progreso</b><span id="mBody"></span></div></button>
     <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
     <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Sonidos, voz y si te escucha</span></div></button>
     <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Tu copia</b><span id="mCopy"></span></div></button>
   </div>
+  <div class="upd" id="upd"><span id="updTxt"></span><button id="updBtn">Actualizar</button></div>
   <div style="height:20px;flex:none"></div>
 </section>
 
@@ -324,21 +349,57 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div style="height:24px;flex:none"></div>
 </section>
 
-<!-- Tu cuerpo: peso, cintura y altura -->
+<!-- Tu cuerpo: datos, meta, calorías y progreso -->
 <section id="cuerpo" class="scr lst">
-  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Tu cuerpo</h2>
-  <p class="sub" id="bSub"></p>
-  <div class="card">
-    <div class="tri">
-      <label class="f">Peso, kg<input id="bKg" type="text" inputmode="decimal" autocomplete="off" placeholder="72,5"></label>
-      <label class="f">Cintura, cm<input id="bCm" type="text" inputmode="decimal" autocomplete="off" placeholder="84"></label>
-      <label class="f">Altura, cm<input id="bAlt" type="text" inputmode="decimal" autocomplete="off" placeholder="172"></label>
+  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><button class="mini" id="bEdit" hidden>Mis datos</button></div>
+  <div class="hero"><img id="bHero" alt=""></div>
+  <h2 class="ttl">Progreso</h2>
+  <div id="bForm" class="card" hidden>
+    <div class="duo2">
+      <label class="f">Sexo<select id="pSexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
+      <label class="f">Edad<input id="pEdad" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="f">Altura, cm<input id="pAlt" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Peso, kg<input id="pKg" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Cintura, cm<input id="pCm" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">Entrenas<select id="pAct"><option value="1.2">Casi nunca</option><option value="1.375">2-3 días</option><option value="1.55">4-5 días</option><option value="1.725">A diario</option></select></label>
     </div>
-    <div class="btns"><button class="btn p" id="bSave">Anotar hoy</button></div>
+    <label class="f">Tu meta<select id="pMeta"><option value="grasa">Perder grasa</option><option value="musculo">Ganar músculo</option><option value="las2">Perder grasa y ganar músculo</option></select></label>
+    <div class="duo2">
+      <label class="f" id="pGrasaL">Grasa a perder, kg<input id="pGrasa" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="f" id="pMuscL">Músculo a ganar, kg<input id="pMusc" type="text" inputmode="decimal" autocomplete="off"></label>
+      <label class="f">En cuánto tiempo<select id="pSem"><option value="8">2 meses</option><option value="12">3 meses</option><option value="16">4 meses</option><option value="26">6 meses</option><option value="39">9 meses</option><option value="52">1 año</option></select></label>
+    </div>
+    <p class="sub center" id="pOut"></p>
+    <div class="btns"><button class="btn p" id="pSave">Calcular</button></div>
   </div>
-  <div class="card chart" id="bChart" hidden></div>
-  <div class="days" id="bList"></div>
+  <div id="bMain" hidden>
+    <div class="tiles">
+      <div><span>Peso</span><b id="tKg"></b></div>
+      <div><span>Grasa</span><b id="tBf"></b></div>
+      <div><span>Masa magra</span><b id="tLean"></b></div>
+    </div>
+    <div class="card food">
+      <span class="lbl">Cada día</span>
+      <b class="kcal"><span id="fKcal"></span> kcal</b>
+      <div class="macros"><div><b id="fProt"></b><span>Proteína</span></div><div><b id="fGr"></b><span>Grasas</span></div><div><b id="fCarb"></b><span>Carbos</span></div></div>
+    </div>
+    <div class="card objetivo">
+      <span class="lbl" id="gTitle"></span>
+      <div id="gBars"></div>
+      <p class="note" id="gNote"></p>
+    </div>
+    <div class="card">
+      <span class="lbl">Anotar hoy</span>
+      <div class="tri">
+        <label class="f">Peso, kg<input id="bKg" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="f">Cintura, cm<input id="bCm" type="text" inputmode="decimal" autocomplete="off"></label>
+        <div class="f"><span>&nbsp;</span><button class="btn p sm" id="bSave">Anotar</button></div>
+      </div>
+    </div>
+    <div class="card chart" id="bChart" hidden></div>
+    <div class="days" id="bList"></div>
+    <p class="note center">Grasa estimada con tu cintura.</p>
+  </div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -618,12 +679,12 @@ const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Cír
 
 /* ---------- Estado guardado ---------- */
 const KEY='coachEntreno.v1';
-let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',voz:false,mic:true,micAsked:false,notes:{},sessions:[],body:[],alt:0,backup:0,u:0};
+let S={start:'2026-12-07',rate:1.05,ask:8,voice:'',voz:false,mic:true,micAsked:false,notes:{},sessions:[],body:[],alt:0,perfil:null,meta:null,backup:0,u:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(_){}
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
 let DB=null,chain=Promise.resolve();
 const dbSet=(p,o)=>{if(!DB)return;chain=chain.then(()=>DB.doc(p).set(JSON.parse(JSON.stringify(o)))).catch(()=>{})};
-const saveSettings=()=>{S.u=Date.now();saveLocal();dbSet('ajustes/main',{start:S.start,rate:S.rate,ask:S.ask,voice:S.voice,mic:S.mic,micAsked:S.micAsked,notes:S.notes,body:S.body,alt:S.alt,u:S.u})};
+const saveSettings=()=>{S.u=Date.now();saveLocal();dbSet('ajustes/main',{start:S.start,rate:S.rate,ask:S.ask,voice:S.voice,mic:S.mic,micAsked:S.micAsked,notes:S.notes,body:S.body,alt:S.alt,perfil:S.perfil,meta:S.meta,u:S.u})};
 const saveSession=s=>{const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push(s);else S.sessions[i]=s;saveLocal();dbSet('sesiones/'+s.id,s)};
 let lowSleep=false;
 
@@ -1044,7 +1105,7 @@ function renderHome(){
 function renderMore(p,k,info){
  if(k)$('#mNext').textContent=`${PLAN[k].t} · ${info}`;
  const n=doneDays().length;
- const b=bodyList(),lb=b[b.length-1];$('#mBody').textContent=lb?[lb.kg&&num(lb.kg)+' kg',lb.cm&&num(lb.cm)+' cm de cintura'].filter(Boolean).join(' · '):'Peso, cintura y altura';
+ const BN=bodyNow();$('#mBody').textContent=BN?`${BN.pl.kcal} kcal al día · ${num(BN.k.kg)} kg`:'Calorías, grasa y tu meta';
  $('#mCopy').textContent=copyAge();$('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
  $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
   renderHist();
@@ -1159,32 +1220,112 @@ function histText(){
  }).join('\n\n');
 }
 
-/* ---------- Tu cuerpo ---------- */
+/* ---------- Tu cuerpo ----------
+ Grasa: con cintura, RFM (Woolcott 2018): 64 (hombre) o 76 (mujer) − 20 × altura/cintura; sin cintura, por IMC (Deurenberg).
+ Calorías: Mifflin-St Jeor × actividad. 1 kg de grasa ≈ 7700 kcal. Ritmos sanos: perder hasta 1 % del peso por semana con un déficit de hasta el 25 %
+ (0,5 % y 15 % si también ganas músculo); ganar hasta 0,25 kg de músculo por semana (0,12 en mujeres). Proteína 2,2 g por kg de masa magra. */
 const num=v=>(Math.round(v*10)/10).toString().replace('.',',');
 const readNum=el=>{const v=parseFloat(String(el.value).replace(',','.'));return isFinite(v)&&v>0?v:0};
 const bodyList=()=>(S.body||[]).filter(x=>!x.del).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
-function renderBody(){
- const b=bodyList(),f=b.find(x=>x.kg),l=[...b].reverse().find(x=>x.kg),lc=[...b].reverse().find(x=>x.cm);
- $('#bAlt').value=S.alt?num(S.alt):'';$('#bKg').value='';$('#bCm').value='';
- $('#bKg').placeholder=l?num(l.kg):'72,5';$('#bCm').placeholder=lc?num(lc.cm):'84';
- let t='Anota tu peso una vez por semana, en ayunas.';
- if(l){const d=f&&f!==l?l.kg-f.kg:0,imc=S.alt?l.kg/Math.pow(S.alt/100,2):0;
-  t=[num(l.kg)+' kg',d?(d>0?'+':'−')+num(Math.abs(d))+' kg':'',imc?'IMC '+num(imc):''].filter(Boolean).join(' · ')}
- $('#bSub').textContent=t;
- const pts=b.filter(x=>x.kg),c=$('#bChart');c.hidden=pts.length<2;
- if(pts.length>1){const W=320,H=110,P=10,ys=pts.map(x=>x.kg),lo=Math.min(...ys),hi=Math.max(...ys),r=Math.max(hi-lo,1);
-  const xy=pts.map((x,i)=>[P+i*(W-2*P)/(pts.length-1),P+8+(hi-x.kg)/r*(H-2*P-16)]);
-  c.innerHTML=`<svg viewBox="0 0 ${W} ${H+18}"><polyline points="${xy.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3FB98A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#3FB98A"/>`).join('')}<text x="${P}" y="${H+14}">${dmy(pts[0].d).slice(0,5)}</text><text x="${W-P}" y="${H+14}" text-anchor="end">${dmy(pts[pts.length-1].d).slice(0,5)}</text></svg>`}
- $('#bList').innerHTML=[...b].reverse().map(x=>`<div class="mrow"><b>${[x.kg&&num(x.kg)+' kg',x.cm&&num(x.cm)+' cm'].filter(Boolean).join(' · ')}</b><span>${DIAS[parseYmd(x.d).getDay()].slice(0,3)} ${dmy(x.d).slice(0,5)}</span><button data-bdel="${esc(x.id)}" aria-label="Borrar">×</button></div>`).join('');
+const lastOf=k=>[...bodyList()].reverse().find(x=>x[k]);
+function comp(kg,cm,P){ // composición estimada
+ const male=P.sexo!=='m',h=S.alt;
+ let bf=cm?(male?64:76)-20*h/cm:1.2*kg/Math.pow(h/100,2)+0.23*P.edad-10.8*(male?1:0)-5.4;
+ bf=Math.min(60,Math.max(4,bf));return{bf,fat:kg*bf/100,lean:kg*(1-bf/100)};
+}
+function plan(P,M,kg,lean){ // ritmo, calorías y macros
+ const male=P.sexo!=='m',bmr=10*kg+6.25*S.alt-5*P.edad+(male?5:-161),tdee=bmr*P.act,floor=male?1500:1200;
+ const lossMax=Math.min((M.tipo==='las2'?.005:.01)*kg,(M.tipo==='las2'?.15:.25)*tdee/1100),gainMax=male?.25:.12;
+ let sem=M.sem;
+ if(M.grasa)sem=Math.max(sem,Math.ceil(M.grasa/lossMax));
+ if(M.musc)sem=Math.max(sem,Math.ceil(M.musc/gainMax));
+ let loss=M.grasa?M.grasa/sem:0,kcal=tdee;
+ if(M.tipo==='grasa')kcal=tdee-loss*1100;
+ if(M.tipo==='las2')kcal=tdee-loss*1100;
+ if(M.tipo==='musculo')kcal=tdee+Math.max(150,Math.min(350,(M.musc/sem)*1200));
+ if(kcal<floor){kcal=floor;if(M.grasa){loss=(tdee-floor)/1100;sem=Math.max(sem,Math.ceil(M.grasa/Math.max(loss,.1)))}}
+ kcal=Math.round(kcal/10)*10;
+ const prot=Math.round(2.2*lean/5)*5,gr=Math.round(.8*(M.tipo==='grasa'?lean:kg)/5)*5,carb=Math.max(50,Math.round((kcal-prot*4-gr*9)/4/5)*5);
+ return{sem,kcal,prot,gr,carb,tdee};
+}
+const semTxt=w=>w>=52?(w%52?Math.round(w/4.33)+' meses':w/52===1?'1 año':w/52+' años'):w>=8?Math.round(w/4.33)+' meses':w+' semanas';
+function bodyNow(){
+ const P=S.perfil,M=S.meta,k=lastOf('kg');if(!P||!M||!k||!S.alt)return null;
+ const c=lastOf('cm'),cp=comp(k.kg,c&&c.cm,P);return{P,M,k,cp,pl:plan(P,M,k.kg,cp.lean)};
+}
+function fillForm(){
+ const P=S.perfil||{sexo:'h',edad:'',act:1.375},M=S.meta||{tipo:'grasa',grasa:'',musc:'',sem:16},k=lastOf('kg'),c=lastOf('cm');
+ $('#pSexo').value=P.sexo;$('#pEdad').value=P.edad||'';$('#pAlt').value=S.alt?num(S.alt):'';$('#pKg').value=k?num(k.kg):'';$('#pCm').value=c?num(c.cm):'';
+ $('#pAct').value=String(P.act);$('#pMeta').value=M.tipo;$('#pGrasa').value=M.grasa?num(M.grasa):'';$('#pMusc').value=M.musc?num(M.musc):'';
+ $('#pSem').value=String([8,12,16,26,39,52].reduce((a,b)=>Math.abs(b-M.sem)<Math.abs(a-M.sem)?b:a));metaFields();$('#pOut').textContent='';
+}
+function metaFields(){const t=$('#pMeta').value;$('#pGrasaL').hidden=t==='musculo';$('#pMuscL').hidden=t==='grasa'}
+$('#pMeta').addEventListener('change',metaFields);
+function addMeasure(kg,cm){
+ const d=ymd(new Date());S.body=S.body||[];const o=S.body.find(x=>x.d===d&&!x.del);
+ if(o){if(kg)o.kg=kg;if(cm)o.cm=cm}else S.body.push({id:d+'-'+Date.now().toString(36),d,kg,cm});
+}
+$('#pSave').addEventListener('click',()=>{
+ const edad=readNum($('#pEdad')),alt=readNum($('#pAlt')),kg=readNum($('#pKg')),cm=readNum($('#pCm')),tipo=$('#pMeta').value;
+ const grasa=tipo==='musculo'?0:readNum($('#pGrasa')),musc=tipo==='grasa'?0:readNum($('#pMusc')),o=$('#pOut');
+ if(!(edad>=12&&edad<=100))return o.textContent='Falta tu edad.';
+ if(!(alt>=120&&alt<=230))return o.textContent='Falta tu altura en cm.';
+ if(!(kg>=30&&kg<=300))return o.textContent='Falta tu peso en kg.';
+ if(tipo!=='musculo'&&!grasa)return o.textContent='¿Cuántos kg de grasa quieres perder?';
+ if(tipo!=='grasa'&&!musc)return o.textContent='¿Cuántos kg de músculo quieres ganar?';
+ S.alt=alt;S.perfil={sexo:$('#pSexo').value,edad,act:+$('#pAct').value};addMeasure(kg,cm);
+ const P=S.perfil,cp=comp(kg,cm||(lastOf('cm')||{}).cm,P);
+ const M={tipo,grasa,musc,sem:+$('#pSem').value,desde:ymd(new Date()),kg0:kg,fat0:cp.fat,lean0:cp.lean};
+ const pl=plan(P,M,kg,cp.lean),adj=pl.sem>M.sem;M.sem=pl.sem;S.meta=M;saveSettings();
+ renderBody(adj?`Lo ajusté a ${semTxt(M.sem)} para que sea sano.`:'');
+});
+$('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;$('#cuerpo').scrollTop=0});
+function renderBody(msg){
+ $('#bHero').src='cuadros/cuerpo-cinta.webp'+IV;
+ const B=bodyNow();
+ if(!B){fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;return}
+ $('#bForm').hidden=true;$('#bMain').hidden=false;$('#bEdit').hidden=false;
+ const {M,k,cp,pl}=B;
+ $('#tKg').textContent=num(k.kg)+' kg';$('#tBf').textContent=Math.round(cp.bf)+' %';$('#tLean').textContent=num(cp.lean)+' kg';
+ $('#fKcal').textContent=pl.kcal;$('#fProt').textContent=pl.prot+' g';$('#fGr').textContent=pl.gr+' g';$('#fCarb').textContent=pl.carb+' g';
+ const end=parseYmd(M.desde);end.setDate(end.getDate()+M.sem*7);
+ $('#gTitle').textContent='Meta al '+dmy(ymd(end));
+ const bar=(cls,t,done,goal)=>{const f=Math.max(0,Math.min(1,done/goal));return`<div class="gbar ${cls}"><div class="bt"><span>${t}</span><span><b>${num(Math.max(0,done))}</b> de ${num(goal)} kg</span></div><div class="tr"><i style="width:${(f*100).toFixed(1)}%"></i></div></div>`};
+ $('#gBars').innerHTML=(M.grasa?bar('','Grasa perdida',M.fat0-cp.fat,M.grasa):'')+(M.musc?bar('mu','Masa magra ganada',cp.lean-M.lean0,M.musc):'');
+ const left=Math.max(0,Math.ceil((end-new Date())/864e5/7)),wk=M.grasa?M.grasa/M.sem:M.musc/M.sem;
+ $('#gNote').textContent=msg||(left?`${M.grasa?'−':'+'}${num(wk)} kg por semana · faltan ${left} semanas`:'Llegó la fecha: pon una meta nueva en Mis datos.');
+ // Gráfico: peso real y la línea de la meta
+ const pts=bodyList().filter(x=>x.kg),c=$('#bChart');c.hidden=!pts.length;
+ if(pts.length){
+  const W=320,H=120,P=12,t0=Math.min(+parseYmd(pts[0].d),+parseYmd(M.desde)),t1=Math.max(+parseYmd(pts[pts.length-1].d),+end),kgT=M.kg0-(M.grasa||0)+(M.musc||0);
+  const ys=pts.map(x=>x.kg).concat([M.kg0,kgT]),lo=Math.min(...ys),hi=Math.max(...ys),r=Math.max(hi-lo,1);
+  const X=t=>P+(t-t0)/Math.max(t1-t0,1)*(W-2*P),Y=v=>P+(hi-v)/r*(H-2*P);
+  const xy=pts.map(x=>[X(+parseYmd(x.d)),Y(x.kg)]);
+  c.innerHTML=`<span class="lbl" style="margin:0 0 8px 6px">Tu peso</span><svg viewBox="0 0 ${W} ${H+18}"><line x1="${X(+parseYmd(M.desde))}" y1="${Y(M.kg0)}" x2="${X(+end)}" y2="${Y(kgT)}" stroke="#B9C9C1" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/><circle cx="${X(+end)}" cy="${Y(kgT)}" r="5" fill="none" stroke="#B9C9C1" stroke-width="2.5"/>${xy.length>1?`<polyline points="${xy.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3FB98A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`:''}${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#3FB98A"/>`).join('')}<text x="${P}" y="${H+14}">${dmy(ymd(new Date(t0))).slice(0,5)}</text><text x="${W-P}" y="${H+14}" text-anchor="end">Meta ${num(kgT)} kg</text></svg>`;
+ }
+ $('#bKg').value='';$('#bCm').value='';$('#bKg').placeholder='kg';$('#bCm').placeholder='cm';
+ $('#bList').innerHTML=[...bodyList()].reverse().slice(0,8).map(x=>`<div class="mrow"><b>${[x.kg&&num(x.kg)+' kg',x.cm&&num(x.cm)+' cm'].filter(Boolean).join(' · ')}</b><span>${DIAS[parseYmd(x.d).getDay()].slice(0,3)} ${dmy(x.d).slice(0,5)}</span><button data-bdel="${esc(x.id)}" aria-label="Borrar">×</button></div>`).join('');
 }
 $('#bSave').addEventListener('click',()=>{
- const kg=readNum($('#bKg')),cm=readNum($('#bCm')),alt=readNum($('#bAlt'));
- if(alt)S.alt=alt;
- if(kg||cm){const d=ymd(new Date());S.body=S.body||[];const o=S.body.find(x=>x.d===d&&!x.del);
-  if(o){if(kg)o.kg=kg;if(cm)o.cm=cm}else S.body.push({id:d+'-'+Date.now().toString(36),d,kg,cm})}
- saveSettings();renderBody();$('#bSave').textContent=kg||cm||alt?'Anotado':'Escribe un número';setTimeout(()=>$('#bSave').textContent='Anotar hoy',1600);
+ const kg=readNum($('#bKg')),cm=readNum($('#bCm'));
+ if(!kg&&!cm){$('#bSave').textContent='Escribe';setTimeout(()=>$('#bSave').textContent='Anotar',1400);return}
+ addMeasure(kg,cm);saveSettings();renderBody();$('#bSave').textContent='Listo';setTimeout(()=>$('#bSave').textContent='Anotar',1400);
 });
 $('#bList').addEventListener('click',e=>{const id=e.target.closest('[data-bdel]')?.dataset.bdel;if(!id)return;const x=S.body.find(y=>y.id===id);if(x){x.del=1;saveSettings();renderBody()}});
+
+/* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
+const APPV='2026-12-08.4';
+$('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
+async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
+$('#updBtn').addEventListener('click',async()=>{
+ const b=$('#updBtn');b.textContent='Buscando…';
+ const v=await newestV();
+ if(v&&v===APPV){b.textContent='Ya está al día';setTimeout(()=>b.textContent='Actualizar',2200);return}
+ b.textContent='Actualizando…';
+ try{await fetch('index.html',{cache:'reload'})}catch(_){}
+ location.replace(location.pathname+'?u='+Date.now());
+});
+if(inArtifact)$('#upd').hidden=true; // dentro de Claude se actualiza sola
 
 /* ---------- Tu copia ---------- */
 function copyAge(){
@@ -1217,7 +1358,7 @@ $('#cFile').addEventListener('change',async e=>{
   for(const s of x.sessions){if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(y=>y.id===s.id);
    if(i<0){S.sessions.push(s);ns++}else if(s.sets.length>S.sessions[i].sets.length||(s.t1&&!S.sessions[i].t1)){S.sessions[i]=s;ns++}}
   S.body=S.body||[];for(const b of x.body||[]){if(b&&b.id&&!S.body.some(y=>y.id===b.id)){S.body.push(b);nb++}}
-  if(!S.alt&&x.alt)S.alt=x.alt;S.notes={...(x.notes||{}),...S.notes};if(x.start&&!doneDays().length)S.start=x.start;
+  if(!S.alt&&x.alt)S.alt=x.alt;if(!S.perfil&&x.perfil)S.perfil=x.perfil;if(!S.meta&&x.meta)S.meta=x.meta;S.notes={...(x.notes||{}),...S.notes};if(x.start&&!doneDays().length)S.start=x.start;
   saveSettings();for(const s of S.sessions)dbSet('sesiones/'+s.id,s);renderCopy();renderHome();
   o.textContent=ns||nb?`Recuperé ${ns===1?'1 día':ns+' días'}${nb?` y ${nb===1?'1 medida':nb+' medidas'}`:''}.`:'Esa copia ya estaba completa aquí.';
  }catch(_){o.textContent='Ese archivo no es una copia de Pecoso.'}
@@ -1314,7 +1455,7 @@ if(inArtifact){
   if(!db)return;DB=db;
   try{
    const [a,c]=await Promise.all([db.doc('ajustes/main').get(),db.collection('sesiones').get()]);
-   if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},body:Array.isArray(x.body)?x.body:S.body,alt:x.alt||S.alt,u:x.u})}}
+   if(a.exists){const x=a.data();if((x.u||0)>(S.u||0)){Object.assign(S,{start:x.start||S.start,rate:x.rate||S.rate,ask:x.ask||S.ask,voice:x.voice||'',mic:x.mic!==false,micAsked:!!x.micAsked||S.micAsked,notes:{...(x.notes||{})},body:Array.isArray(x.body)?x.body:S.body,alt:x.alt||S.alt,perfil:x.perfil||S.perfil,meta:x.meta||S.meta,u:x.u})}}
    for(const d of c.docs){const s=d.data();if(!s||!s.id||!Array.isArray(s.sets))continue;const i=S.sessions.findIndex(x=>x.id===s.id);if(i<0)S.sessions.push({...s,sets:[...s.sets]});else if((s.del&&!S.sessions[i].del)||(s.sets.length>S.sessions[i].sets.length)||(s.t1&&!S.sessions[i].t1))S.sessions[i]={...s,sets:[...s.sets]}}
    for(const s of S.sessions)if(!c.docs.some(d=>d.id===s.id))dbSet('sesiones/'+s.id,s);
    saveLocal();$('#sVoz').checked=S.voz;$('#sRate').value=S.rate;$('#sAsk').value=String(S.ask);$('#sMic').checked=S.mic;
