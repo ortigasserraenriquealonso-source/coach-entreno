@@ -302,6 +302,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 #progs .lbl,#lib .lbl{margin:24px 6px 0}#progs .gal,#lib .gal{margin-top:10px}
 .quiet{flex:none;align-self:center;margin-top:18px;min-height:54px;padding:0 20px;font-weight:800;font-size:16px;color:rgba(46,42,59,.7)}
 #lib .btns{margin-top:14px;align-items:stretch}
+#more .btns{margin-top:14px;align-items:stretch}
 #planScr .btns{margin-top:18px;align-items:stretch}
 .lbl{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
@@ -395,7 +396,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 
 <!-- Inicio -->
 <main id="home" class="scr">
-  <div class="top"><span class="chip" id="hChip"></span><span class="sp"></span><button class="ib" id="moreBtn" aria-label="Más: historial y ajustes"></button></div>
+  <div class="top"><span class="chip" id="hChip"></span><span class="sp"></span></div>
   <div class="stage"><div class="mu" id="homeMu"></div></div>
   <h2 id="hTitle">Cargando…</h2>
   <p class="sub" id="hSub"></p>
@@ -421,7 +422,8 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 <!-- Más: menú -->
 <section id="more" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Más</h2>
+  <h2 class="ttl">¿Qué hacemos hoy?</h2>
+  <div class="btns" id="goBox" hidden><button class="btn p" id="goToday">Entrenar ahora</button></div>
   <div class="duo">
     <button class="pic" data-go="progs"><i><img src="cuadros/dominadas-3.webp?v=3" alt=""></i><b>Rutinas</b><span>Programas y sesiones</span></button>
     <button class="pic" data-go="lib" id="mProg"><i><img id="mProgImg" src="cuadros/fondos-3.webp?v=3" alt=""></i><b>Tu programa</b><span id="mNext"></span></button>
@@ -681,7 +683,7 @@ const I={
  star:'<svg viewBox="0 0 20 20"><path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.4L10 14l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#F57FAA"/></svg>',
 };
 document.querySelectorAll('.ib.back,.ib.up').forEach(b=>b.innerHTML=I.back);document.querySelectorAll('[data-i]').forEach(b=>b.innerHTML=I[b.dataset.i]);
-$('#moreBtn').innerHTML=I.dots;$('#pauseBtn').innerHTML=I.pause;$('#strPause').innerHTML=I.pause;$('#strClose').innerHTML=I.close;$('#estChip').innerHTML=I.leafc+' 17 min';$('#micPill').insertAdjacentHTML('afterbegin',I.ear);
+$('#pauseBtn').innerHTML=I.pause;$('#strPause').innerHTML=I.pause;$('#strClose').innerHTML=I.close;$('#estChip').innerHTML=I.leafc+' 17 min';$('#micPill').insertAdjacentHTML('afterbegin',I.ear);
 
 /* ---------- Color de cada pantalla ---------- */
 const TC={cielo:'#EDF5FF',lila:'#F3EFFF',durazno:'#FFF0E9',menta:'#EAF8F1',mante:'#FFF8DE',rosa:'#FFF1F7',crema:'#FFF8F1'};
@@ -1551,13 +1553,13 @@ function renderHome(){
   $('#home').dataset.mood='hola';mu($('#homeMu'),portada());
   $('#hTitle').textContent='Bienvenido';
   $('#hSub').textContent='Elige qué entrenar.';
-  $('#startBtn').textContent='Ver rutinas';$('#startBtn').className='btn p sm';
+  $('#startBtn').className='btn p sm';
  }else if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
   $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
   $('#hChip').innerHTML=`${I.day} Día ${done.length} de ${TOTAL} ✓`;
   $('#hTitle').textContent='Cumpliste hoy ✓';
   $('#hSub').textContent=`Mañana toca ${PLAN[k].t}.`;
-  $('#startBtn').hidden=true;
+  $('#startBtn').className='btn p sm';
  }else{
   const h=new Date().getHours();
   $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
@@ -1565,8 +1567,10 @@ function renderHome(){
   mu($('#homeMu'),portada());
   $('#hTitle').textContent='Bienvenido';
   $('#hSub').textContent=canResume?`Te quedaste en ${PLAN[last.key].t}.`:`Hoy toca ${PLAN[k].t}.`;
-  $('#startBtn').textContent='Entrenar ahora';
  }
+ /* El botón de abajo lleva a «¿Qué hacemos hoy?»; ahí está «Entrenar ahora» si hay sesión del programa pendiente */
+ $('#startBtn').textContent='Empecemos';
+ $('#goBox').hidden=!(S.prog&&!canResume&&!done.some(s=>s.date===today&&!s.manual));
  renderMore(p,k,info);micNote();
 }
 function renderMore(p,k,info){
@@ -1920,7 +1924,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.9';
+const APPV='2026-12-09.10';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1973,9 +1977,9 @@ $('#cFile').addEventListener('change',async e=>{
 /* ---------- Eventos ---------- */
 function goHome(){renderHome();view('home','cielo','back')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
-$('#startBtn').addEventListener('click',()=>{unlockAudio();if(!S.prog){renderProgs();view('progs',THV.progs);return}goLoose=false;mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
+$('#startBtn').addEventListener('click',()=>{unlockAudio();renderHome();view('more',THV.more);$('#more').scrollTop=0});
+$('#goToday').addEventListener('click',()=>{unlockAudio();goLoose=false;mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
 const THV={progs:'cielo',cat:'cielo',more:'cielo',lib:'cielo',planScr:'cielo',days:'menta',cmds:'lila',set:'mante',estira:'menta',cuerpo:'menta',copia:'rosa'};
-$('#moreBtn').addEventListener('click',()=>{renderHome();view('more',THV.more);$('#more').scrollTop=0});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days'){renderHist();$('#days .ib.up').dataset.to='more'}if(v==='lib')renderLib();if(v==='progs')renderProgs();if(v==='cuerpo')renderBody();if(v==='copia')renderCopy();if(v==='estira'){selectStretch('est');mu($('#estMu'),'st/nino');$('#estira .ib.up').dataset.to=document.body.dataset.view==='progs'?'progs':'more'}view(v,THV[v]);$('#'+v).scrollTop=0}));
 document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='home')renderHome();if(to==='planScr')renderPlan(libK,planLoose);if(to==='progs')renderProgs();if(to==='cat')renderCat();view(to,THV[to],'back')}));
 $('#secList').addEventListener('click',e=>{const bp=e.target.closest('[data-p]');if(bp){renderLib(bp.dataset.p);view('lib',THV.lib);$('#lib').scrollTop=0;return}const bc=e.target.closest('[data-c]');if(bc){renderCat(bc.dataset.c);view('cat',THV.cat);$('#cat').scrollTop=0}});
