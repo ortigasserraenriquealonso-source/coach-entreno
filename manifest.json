@@ -4,6 +4,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#EDF5FF",
   "icons": [{"src": "icono-180.png", "sizes": "180x180", "type": "image/png"}]
 }

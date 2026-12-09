@@ -18,7 +18,7 @@
 <style>
 /* Diseño aprobado en las láminas (08/12/2026): Nunito, pastel por estado, una pantalla a la vez,
    botones grandes, el muñeco chibi muestra cada ejercicio (3 cuadros, ritmo demostrativo, no metrónomo). */
-:root{--ink:#2E2A3B;--mute:#685F7A;--cream:#FFF8F1;--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0;--font:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif}
+:root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--ink:#2E2A3B;--mute:#685F7A;--cream:#FFF8F1;--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0;--font:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif}
 body[data-t=cielo]{--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0}
 body[data-t=lila]{--c1:#D9CFFF;--c2:#F3EFFF;--acc:#9C86F5}
 body[data-t=durazno]{--c1:#FFC6B0;--c2:#FFF0E9;--acc:#FF7A59}
@@ -41,7 +41,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 /* Pantallas: una a la vez */
 .scr{position:fixed;inset:12px 0 0;display:none;flex-direction:column;width:100%;max-width:480px;margin:0 auto;
-  padding:max(14px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));
+  padding:max(14px,var(--sat)) 24px max(18px,var(--sab));
   background:linear-gradient(180deg,var(--c2) 0%,color-mix(in srgb,var(--c1) 50%,var(--c2)) 100%);overflow:hidden}
 body[data-view=home] #home,body[data-view=sleep] #sleep,body[data-view=mic] #mic,body[data-view=more] #more,body[data-view=lib] #lib,body[data-view=cat] #cat,body[data-view=exScr] #exScr,body[data-view=estira] #estira,body[data-view=str] #str,body[data-view=days] #days,body[data-view=planScr] #planScr,body[data-view=cmds] #cmds,body[data-view=set] #set,body[data-view=run] #run,body[data-view=cuerpo] #cuerpo,body[data-view=copia] #copia,body[data-view=progs] #progs{display:flex}
 
@@ -134,13 +134,27 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .day .btn.warn{background:#FFC9DE}
 .mu.flip img{transform:scaleX(-1)}
 #str .bar{display:block}
-#str .cd{display:grid;width:auto;min-width:96px;height:64px;padding:0 16px;border-radius:32px;font-size:34px}
-#str.done .cd,#str.done .bar,#str.done #strPrev{display:none}
+#str .cd{display:grid;width:auto;min-width:0;height:44px;padding:0 16px;border-radius:22px;font-size:24px}
+#str .cd.w{font-size:17px}
+#str.done .cd,#str.done .bar{display:none}
+/* Estiramientos sin botones: tocar a la izquierda vuelve, al centro pausa y a la derecha avanza (como las historias).
+   Las zonas son botones de verdad: VoiceOver los lee como «Anterior», «Pausa» y «Siguiente». */
+#str:not(.done){padding-bottom:calc(var(--sab) + 44px)}
+#str:not(.done) #strName{margin-top:6px}#str:not(.done) #strTxt{margin-top:10px}
+#str #strEnd{display:none}#str.done #strEnd{display:flex}#str.done .tz{display:none}
+#str>.chip{pointer-events:none}
+.tz{position:absolute;left:0;right:0;bottom:0;top:calc(max(14px,var(--sat)) + 60px);display:flex;z-index:2}
+.tz button{flex:3;position:relative;-webkit-tap-highlight-color:transparent}.tz .c{flex:4}
+.tz i{position:absolute;top:34%;left:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.82);display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .25s ease-out,transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(46,42,59,.35);pointer-events:none}
+.tz i svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tz i svg.f{fill:var(--ink);stroke:none}
+.tz .fl i,#str.paused .tz .c i,#str.hint .tz i{opacity:1;transform:none}
+#str.hint .tz i{opacity:.9}
 /* Pantallas a sangre: la mascota llena la pantalla y el fondo toma su color */
 .bleed{background:var(--bg,var(--c2))}
-.bleed>.top{position:absolute;top:max(14px,env(safe-area-inset-top));left:24px;right:24px;z-index:3}
-.bleed>.chip{position:absolute;top:calc(max(14px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);z-index:3;margin:0!important;white-space:nowrap}
-.bleed .stage{flex:1;margin:calc(-1*max(14px,env(safe-area-inset-top))) -24px 6px;min-height:220px}
+.bleed>.top{position:absolute;top:max(14px,var(--sat));left:24px;right:24px;z-index:3}
+.bleed>.chip{position:absolute;top:calc(max(14px,var(--sat)) + 62px);left:50%;transform:translateX(-50%);z-index:3;margin:0!important;white-space:nowrap}
+.bleed .stage{flex:1;margin:calc(-1*max(14px,var(--sat))) -24px 6px;min-height:220px}
 .bleed .mu{inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
 .bleed .mu img{object-position:50% 52%}
 /* el rebote de la lámina se ancla arriba: su borde de arriba nunca se despega de la franja */
@@ -153,12 +167,12 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 /* Inicio cuando ya entrenaste (A): el parque llena la pantalla y el texto va sobre el pasto */
 #home[data-mood=done]{background:linear-gradient(#a5d3fd 0 170px,#cbe7a8 170px)}
 #home[data-mood=done]>.top{position:relative;z-index:2}
-#home[data-mood=done] .stage{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 64px);height:min(590px,calc(100% - max(14px,env(safe-area-inset-top)) - 64px - 150px));margin:0;z-index:0}
+#home[data-mood=done] .stage{position:absolute;left:0;right:0;top:calc(max(14px,var(--sat)) + 64px);height:min(590px,calc(100% - max(14px,var(--sat)) - 64px - 150px));margin:0;z-index:0}
 #home[data-mood=done] .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;background:linear-gradient(#a5d3fd,rgba(165,211,253,0));z-index:2}
 #home[data-mood=done] .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,rgba(203,231,168,0),#cbe7a8);z-index:2}
 #home[data-mood=done] .mu{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
 #home[data-mood=done] .mu img{object-fit:cover;object-position:50% 0;transform:none;-webkit-mask-image:none;mask-image:none}
-@media (max-height:760px){#home[data-mood=done] .mu img{object-position:50% 40%}#home[data-mood=done] .stage::after{height:60px}}
+@media (max-height:760px) and (orientation:portrait){#home[data-mood=done] .mu img{object-position:50% 40%}#home[data-mood=done] .stage::after{height:60px}}
 #home[data-mood=done] #hTitle{margin-top:auto;text-align:center;position:relative;z-index:2}
 #home[data-mood=done] #hSub{text-align:center;position:relative;z-index:2;margin-bottom:34px}
 #home[data-mood=done] .btns{position:relative;z-index:2;margin-bottom:26px}
@@ -250,7 +264,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .sel svg{flex:none;width:16px;height:16px;stroke:var(--mute);stroke-width:2.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(46,42,59,0);transition:background .22s;pointer-events:none}
 .sheet.on{background:rgba(46,42,59,.3);pointer-events:auto}
-.sheet>div{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);max-height:75vh;overflow:auto}
+.sheet>div{width:100%;max-width:480px;background:#fff;border-radius:28px 28px 0 0;padding:10px 16px calc(18px + var(--sab));transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);max-height:75vh;overflow:auto}
 .sheet.on>div{transform:none}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:#E3E0E8;margin:0 auto 10px;position:relative}
 .sheet .grab::before{content:"";position:absolute;inset:-14px -80px}
@@ -318,7 +332,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 #run.done>*:not(#donebox){display:none}
 #run.done #donebox{display:flex}
 /* ¡Terminaste! (A): podio arriba, números grandes, marcas en dos columnas */
-#donebox .stage{flex:1;min-height:205px;margin-top:calc(-1*max(14px,env(safe-area-inset-top)))}
+#donebox .stage{flex:1;min-height:205px;margin-top:calc(-1*max(14px,var(--sat)))}
 #donebox .mu img{transform:none;-webkit-mask-image:none;mask-image:none;object-position:50% 86%}
 #donebox .mu::after{height:15%}
 #donebox .fin{flex:none;margin-top:-6px;padding-bottom:8px;position:relative;z-index:2;display:flex;flex-direction:column}
@@ -339,7 +353,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .list div u{text-decoration:none;font-size:15px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--menta,#B4EAD2);white-space:nowrap}
 .list div u.eq{background:rgba(46,42,59,.08)}
 
-@media (max-height:720px){h2{font-size:28px}.big{font-size:76px}.sub{font-size:17px}.stage{margin:10px 0 12px}}
+@media (max-height:720px) and (orientation:portrait){h2{font-size:28px}.big{font-size:76px}.sub{font-size:17px}.stage{margin:10px 0 12px}}
 @media (prefers-reduced-motion:reduce){.mu.boing .st,.mu.idle .st,.ib.on::after{animation:none}body{transition:none}.sheet>div{transition:none}}
 
 /* Respuesta al toque: lo que se toca se hunde un poco (0,12 s, ease-out). Mantener presionado no abre el menú de iOS ni selecciona texto. */
@@ -351,7 +365,7 @@ img{-webkit-user-drag:none}
 .opt:active,.pill:active,.pic:active,.wk:active,.ctg>button:active,.exg button:active,.chip.tap:active{transform:scale(.98);filter:brightness(.96)}
 .btn:disabled{transform:none;filter:none}
 .sheet button:active{background:var(--fld)} button.hint:active{opacity:.6}
-#run.warm #rStage:active .mu,#run.ready #rStage:active .mu,#run.work #rStage:active .mu,#run.rest #rStage:active .mu,#str:not(.done) #strStage:active .mu{transform:scale(.985)}
+#run.warm #rStage:active .mu,#run.ready #rStage:active .mu,#run.work #rStage:active .mu,#run.rest #rStage:active .mu{transform:scale(.985)}
 .chip.tap{cursor:pointer}
 /* Confirmar antes de terminar: el primer toque pinta el botón de rosa */
 .rb.warn i,.ib.warn{background:#FFC9DE}
@@ -359,20 +373,13 @@ img{-webkit-user-drag:none}
 .scr:not(#run):not(#str){touch-action:pan-y}
 #exScr .stage{touch-action:pan-y}
 
-/* Teléfono de costado: la lámina a la izquierda y el texto con los botones a la derecha */
-@media (orientation:landscape) and (max-height:500px){
- .scr.bleed{max-width:none;padding:64px max(24px,env(safe-area-inset-right)) 14px calc(50% + 16px);justify-content:center}
- .bleed .stage{position:absolute;left:0;top:0;bottom:0;width:50%;margin:0;min-height:0}
- .bleed>.top{left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right))}
- .bleed>.chip{position:static;transform:none;align-self:center;margin:0 0 8px!important}
- .bleed h2{font-size:28px}
- .bleed .big{font-size:72px}
- .bleed .btns{margin-top:12px}
- .bleed .nums{margin-top:12px}
- #run.done{padding-top:14px}
- #run.done #donebox .stage{margin:0}
- #donebox{justify-content:center}
-}
+/* Teléfono de costado: iOS no deja que una app web se quede en vertical, así que la página se gira al revés del teléfono
+   y Pecoso se ve igual que con el teléfono derecho (como con el bloqueo de rotación). rot() pone data-rot y las medidas. */
+html[data-rot]{overflow:hidden;--sat:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));--sab:20px}
+html[data-rot] body{position:fixed;top:0;left:0;width:var(--H);height:var(--W);transform-origin:0 0;overflow:hidden}
+html[data-rot="-90"] body{transform:translateY(var(--H)) rotate(-90deg)}
+html[data-rot="90"] body{transform:translateX(var(--W)) rotate(90deg)}
+html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 </style>
 </head>
 <body data-view="home" data-t="cielo">
@@ -567,7 +574,8 @@ img{-webkit-user-drag:none}
   <div class="stage" id="strStage" aria-hidden="true"><div class="mu" id="strMu"><div class="bar"><i id="strBar"></i></div><div class="cd" id="strT"></div></div></div>
   <h2 class="center" id="strName"></h2>
   <p class="sub center" id="strTxt"></p>
-  <div class="btns row"><button class="btn s" id="strPrev">Anterior</button><button class="btn p" id="strNext">Siguiente</button></div>
+  <div class="tz" id="strTz"><button class="l" data-z="prev" aria-label="Anterior"><i></i></button><button class="c" data-z="pause" aria-label="Pausa"><i></i></button><button class="r" data-z="next" aria-label="Siguiente"><i></i></button></div>
+  <div class="btns" id="strEnd"><button class="btn p" id="strNext">Listo</button></div>
 </section>
 
 <!-- Lo que le puedes decir -->
@@ -1628,7 +1636,8 @@ const sEl=()=>((str.paused?str.pauseAt:now())-str.t0)*SPEED/1000;
 const sRem=()=>str.dur-sEl();
 const soft=up=>{tone(up?523:659,0,.5,'sine',.16);tone(up?659:523,.22,.8,'sine',.12)};
 function strPhase(ph,dur){Object.assign(str,{ph,t0:now(),dur,paused:false,next:ph==='hold'?14:1e9});strRender()}
-function strStart(key){if(typeof key==='string')selectStretch(key);unlockAudio();Object.assign(str,{on:true,i:0,side:0,cue:0});keepAwake();preload(str.list.map(x=>x.key));$('#str').classList.remove('done');view('str','menta');strPrep()}
+function strStart(key){if(typeof key==='string')selectStretch(key);unlockAudio();Object.assign(str,{on:true,i:0,side:0,cue:0});keepAwake();preload(str.list.map(x=>x.key));$('#str').classList.remove('done');view('str','menta');strPrep();
+ const h=+(localStorage.getItem('pecoso.tz')||0);if(h<2){localStorage.setItem('pecoso.tz',h+1);$('#str').classList.add('hint');setTimeout(()=>$('#str').classList.remove('hint'),2600)}}
 function strPrep(){const x=str.list[str.i];$('#strMu')._key=null;strPhase('prep',str.side?7:Math.max(9,Math.ceil(x.t.length/13)));SND.paso();say(str.side?'Cambia de lado. Entra despacio.':`${x.n}. ${x.t}`)}
 function strGo(i){if(!str.on)return;str.side=0;if(i>=str.list.length){strDone();return}str.i=Math.max(0,i);strPrep()}
 function strAdvance(){
@@ -1641,7 +1650,7 @@ function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
  $('#str').classList.add('done');mu($('#strMu'),G.mat);$('#strMu').classList.remove('flip');
  $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
- $('#strTxt').textContent='Levántate despacio';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
+ $('#strTxt').textContent='Levántate despacio';$('#strPause').hidden=true;$('#str').classList.remove('paused','hint');
  $('#strProg').innerHTML=str.list.map(()=>'<i class="on"></i>').join('');
  [523,659,784].forEach((f,i)=>tone(f,i*.25,.9,'sine',.14));
  SND.final();say('Listo. Levántate despacio, de costado, y toma agua.');
@@ -1655,14 +1664,15 @@ function strRender(){
  $('#strProg').innerHTML=str.list.map((_,j)=>`<i class="${j<str.i?'on':j===str.i?'half':''}"></i>`).join('');
  $('#strChip').innerHTML=`${I.leafc} `+(str.paused?'En pausa':`${str.i+1} de ${n}`+(x.lado?` · ${str.side?'segundo':'primer'} lado`:''));
  $('#strName').textContent=shortName(x.n);$('#strTxt').textContent=x.c;requestAnimationFrame(fitAll);
- $('#strPrev').disabled=str.i===0;$('#strNext').textContent='Siguiente';$('#strPause').hidden=false;
+ $('#strPause').hidden=false;$('#str').classList.toggle('paused',!!str.paused);
+ $('#strTz .c').setAttribute('aria-label',str.paused?'Seguir':'Pausa');$('#strTz .c i').innerHTML=TZ.play;
  strPaint();
 }
 function strPaint(){
  if(document.body.dataset.view!=='str'||str.ph==='done')return;
  const f=str.dur?Math.max(0,Math.min(1,sRem()/str.dur)):0;
  $('#strBar').style.transform=`scaleX(${str.ph==='hold'?f:1-f})`;
- $('#strT').textContent=str.ph==='hold'?mmss(sRem()):str.ph==='rest'?mmss(sRem()):'Acomódate';
+ const tt=$('#strT');tt.textContent=str.ph==='hold'?mmss(sRem()):str.ph==='rest'?mmss(sRem()):'Acomódate';tt.classList.toggle('w',str.ph==='prep');
 }
 setInterval(()=>{
  if(!str.on||str.paused||document.hidden)return;
@@ -1866,7 +1876,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.2';
+const APPV='2026-12-09.3';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1937,8 +1947,17 @@ $('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]')
 $('#exPrev').addEventListener('click',()=>renderEx(libI-1));
 $('#exNext').addEventListener('click',()=>renderEx(libI+1));
 $('#estGo').addEventListener('click',()=>strStart());
-$('#strNext').addEventListener('click',()=>{if(str.ph==='done'){goHome();return}if(str.paused)strPause(false);strGo(str.i+1)});
-$('#strPrev').addEventListener('click',()=>{if(str.paused)strPause(false);strGo(str.i-1)});
+$('#strNext').addEventListener('click',()=>{if(str.ph==='done')goHome()});
+/* Zonas de toque: el ícono del lado tocado aparece y se desvanece, para que se note qué pasó */
+const TZ={prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ pause:'<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',play:'<svg class="f" viewBox="0 0 24 24"><path d="M8 4.8l11 7.2-11 7.2z"/></svg>'};
+$('#strTz .l i').innerHTML=TZ.prev;$('#strTz .r i').innerHTML=TZ.next;$('#strTz .c i').innerHTML=TZ.play;
+$('#strTz').addEventListener('click',e=>{
+ const b=e.target.closest('[data-z]');if(!b||!str.on)return;const z=b.dataset.z;$('#str').classList.remove('hint');
+ if(z==='pause'){const p=!str.paused;strPause(p);if(!p){const i=b.querySelector('i');i.innerHTML=TZ.play;b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350)}return}
+ if(str.paused)strPause(false);strGo(str.i+(z==='next'?1:-1));
+ b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350);
+});
 $('#strPause').addEventListener('click',()=>strPause(!str.paused));
 /* Cerrar los estiramientos a medias pide un segundo toque */
 $('#strClose').addEventListener('click',()=>{
@@ -1946,8 +1965,6 @@ $('#strClose').addEventListener('click',()=>{
  b.classList.add('warn');$('#strChip').textContent='Toca otra vez para terminar';
  b._w=setTimeout(()=>{b._w=0;b.classList.remove('warn');if(str.on)strRender()},4000);
 });
-/* Tocar la lámina hace lo mismo que el botón oscuro, igual que en el entreno */
-$('#strStage').addEventListener('click',()=>{if(str.on)$('#strNext').click()});
 $('#hist').addEventListener('click',e=>{
  const b=e.target.closest('[data-del]');if(!b)return;
  if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Toca otra vez para borrarlo';setTimeout(()=>{if(b.isConnected){b.classList.remove('warn');b.textContent='Borrar este día'}},4000);return}
@@ -2073,6 +2090,17 @@ drag($('#exScr .stage'),'x',{
   move:dy=>{box.style.transition='none';box.style.transform=`translateY(${Math.max(0,dy)}px)`},
   end:(d,v,c)=>{box.style.transition='';box.style.transform='';if(!c&&(d>80||v>.5))closeSheet()}});}
 
+/* ---------- Siempre en vertical ---------- */
+let ROTF=null;
+function rot(){
+ const de=document.documentElement,land=innerWidth>innerHeight&&innerHeight<=500&&matchMedia('(pointer:coarse)').matches;
+ const a=screen.orientation?screen.orientation.angle:((window.orientation||0)+360)%360;
+ const r=ROTF!=null?ROTF:(land?(a===270?'90':'-90'):'');
+ if(r){de.dataset.rot=r;de.style.setProperty('--W',innerWidth+'px');de.style.setProperty('--H',innerHeight+'px')}else delete de.dataset.rot;
+ requestAnimationFrame(fitAll);
+}
+addEventListener('resize',rot);addEventListener('orientationchange',()=>setTimeout(rot,60));rot();
+
 /* ---------- Sin conexión: un guardián guarda las láminas, los sonidos y la letra en el teléfono ---------- */
 if('serviceWorker' in navigator&&!inArtifact&&(location.protocol==='https:'||location.hostname==='localhost'))
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js?iv='+IV.replace(/\D/g,'')).catch(()=>{}));
@@ -2099,7 +2127,7 @@ if(inArtifact){
   }catch(_){}
  }).catch(()=>{});
 }
-window.coach={heard,run,str,startSession,finish,strStart,strDone,setSpeed:v=>{SPEED=v},setEdge:v=>{EDGE=v},state:()=>S,busy:()=>speaking>0||now()-lastSpoke<450,go:v=>view(v)};
+window.coach={heard,run,str,startSession,finish,strStart,strDone,setSpeed:v=>{SPEED=v},setEdge:v=>{EDGE=v},setRot:v=>{ROTF=v;rot()},state:()=>S,busy:()=>speaking>0||now()-lastSpoke<450,go:v=>view(v)};
 }
 </script>
 </body>
