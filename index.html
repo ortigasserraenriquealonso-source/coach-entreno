@@ -394,6 +394,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <!-- Tus días: borrar o agregar -->
 <section id="days" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><button class="mini" id="copyBtn">Copiar</button></div>
+  <div class="hero"><img id="hHero" alt=""></div>
   <h2 class="ttl">Historial</h2>
   <p class="sub" id="dSub"></p>
   <div class="btns"><button class="btn s" id="addBtn"></button></div>
@@ -689,7 +690,11 @@ addEventListener('resize',updTop);addEventListener('load',updTop);addEventListen
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2b',escucha:'g/3b',descansa:'g/4b',celebra:'g/5',jugo:'g/7b',podio:'g/podio',gala:'g/gala',relax:'g/pareja',sol:'g/solb',mat:'g/mat'};
+const G={saluda:'g/1',duerme:'g/2b',escucha:'g/3b',descansa:'g/4b',celebra:'g/5',jugo:'g/7b',podio:'g/podio',gala:'g/gala',relax:'g/pareja',sol:'g/solb',mat:'g/mat',masaje:'g/masaje'};
+// Portada del inicio: los dos abuelos, una distinta cada día (rota sola con la fecha)
+const PORTADAS=['g/port1','g/port2','g/port3','g/port4','g/port5'];
+const diaN=()=>{const n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)};
+const portada=()=>PORTADAS[diaN()%PORTADAS.length];
 /* IV: versión de las imágenes. Súbela cuando cambien, para que el iPhone no siga mostrando las viejas. */
 const IV='?v=2';
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp${IV}`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp${IV}`);
@@ -1229,7 +1234,7 @@ function renderHome(){
  $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
  const info=`${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
  if(!canResume&&!S.prog){
-  $('#home').dataset.mood='hola';mu($('#homeMu'),G.sol);
+  $('#home').dataset.mood='hola';mu($('#homeMu'),portada());
   $('#hTitle').textContent='Bienvenido';
   $('#hSub').textContent='Elige qué entrenar.';
   $('#startBtn').textContent='Ver entrenos';$('#startBtn').className='btn p sm';
@@ -1243,7 +1248,7 @@ function renderHome(){
   const h=new Date().getHours();
   $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
   if(canResume)$('#resumeBtn').className='btn p sm';
-  mu($('#homeMu'),G.sol);
+  mu($('#homeMu'),portada());
   $('#hTitle').textContent='Bienvenido';
   $('#hSub').textContent=canResume?`Te quedaste en ${PLAN[last.key].t}.`:`Hoy toca ${PLAN[k].t}.`;
   $('#startBtn').textContent='Entrenar ahora';
@@ -1343,7 +1348,7 @@ function strAdvance(){
 }
 function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
- $('#str').classList.add('done');mu($('#strMu'),G.mat);$('#strMu').classList.remove('flip');
+ $('#str').classList.add('done');mu($('#strMu'),diaN()%2?G.masaje:G.mat);$('#strMu').classList.remove('flip');
  $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
  $('#strTxt').textContent='Levántate despacio';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
  $('#strProg').innerHTML=STRETCH.map(()=>'<i class="on"></i>').join('');
@@ -1492,6 +1497,7 @@ $('#pSave').addEventListener('click',()=>{
 $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;$('#cuerpo').scrollTop=0});
 // La lámina se baja y se decodifica al abrir la app, no al entrar a Progreso
 {const h=$('#bHero');h.decoding='sync';h.src='cuadros/cuerpo-cinta-b.webp'+IV;h.decode&&h.decode().catch(()=>{})}
+{const h=$('#hHero');h.decoding='sync';h.src='cuadros/historial.webp'+IV;h.decode&&h.decode().catch(()=>{})}
 /* La lámina de «Estiramientos» se baja desde el inicio: al abrirla ya está lista y el color de arriba sale al instante */
 const PRE=[];for(const x of srcsOf('st/nino')){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}
 /* Las miniaturas de Entrenos y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
@@ -1558,7 +1564,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.22';
+const APPV='2026-12-08.23';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1612,7 +1618,7 @@ $('#cFile').addEventListener('change',async e=>{
 function goHome(){renderHome();view('home','cielo')}
 document.querySelectorAll('.ib.back').forEach(b=>b.addEventListener('click',goHome));
 $('#startBtn').addEventListener('click',()=>{unlockAudio();if(!S.prog){renderProgs();view('progs',THV.progs);return}goLoose=false;mu($('#sleepMu'),G.duerme);view('sleep','cielo')});
-const THV={progs:'cielo',cat:'cielo',more:'cielo',lib:'cielo',planScr:'cielo',days:'durazno',cmds:'lila',set:'mante',estira:'menta',cuerpo:'menta',copia:'rosa'};
+const THV={progs:'cielo',cat:'cielo',more:'cielo',lib:'cielo',planScr:'cielo',days:'menta',cmds:'lila',set:'mante',estira:'menta',cuerpo:'menta',copia:'rosa'};
 $('#moreBtn').addEventListener('click',()=>{renderHome();view('more',THV.more);$('#more').scrollTop=0});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='progs')renderProgs();if(v==='cuerpo')renderBody();if(v==='copia')renderCopy();if(v==='estira'){mu($('#estMu'),'st/nino');$('#estira .ib.up').dataset.to=document.body.dataset.view==='progs'?'progs':'more'}view(v,THV[v]);$('#'+v).scrollTop=0}));
 document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK,planLoose);if(to==='progs')renderProgs();if(to==='cat')renderCat();view(to,THV[to])}));
