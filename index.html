@@ -1221,7 +1221,11 @@ const cur=()=>run.q[run.k];
 const now=()=>performance.now();
 const elapsed=()=>((run.paused?run.pauseAt:now())-run.t0)*SPEED/1000;
 const remaining=()=>run.dur-elapsed();
-function setPhase(ph,o={}){run.phase=ph;run.t0=now();if(run.hold)run.hold=now();run.dur=o.dur||0;run.cues=(o.cues||[]).filter(Boolean).map(c=>({...c,done:false}));run.onEnd=o.onEnd||null;run.label=o.label||'';render()}
+/* Marca en vivo del entreno: si iOS recarga la app (pasa al responder el aviso del micrófono), el inicio ofrece retomarlo en el mismo paso */
+const VIVO='pecoso.vivo';
+function markLive(ph){try{if(run.active&&run.sess)localStorage.setItem(VIVO,JSON.stringify({id:run.sess.id,ph,warm:run.warm,ts:Date.now()}))}catch(_){}}
+function liveMark(){try{const v=JSON.parse(localStorage.getItem(VIVO)||'null');return v&&Date.now()-v.ts<15*60e3?v:null}catch(_){return null}}
+function setPhase(ph,o={}){run.phase=ph;run.t0=now();if(run.hold)run.hold=now();markLive(ph);run.dur=o.dur||0;run.cues=(o.cues||[]).filter(Boolean).map(c=>({...c,done:false}));run.onEnd=o.onEnd||null;run.label=o.label||'';render()}
 setInterval(()=>{
  if(!run.active||run.paused||run.hold||document.hidden)return;
  if(run.dur){const rem=remaining(),due=run.cues.filter(c=>!c.done&&rem<=c.at);due.forEach(c=>c.done=true);if(due.length)due.reduce((a,c)=>c.at<a.at?c:a).fn();
@@ -1258,8 +1262,11 @@ function startSession(key,resume){
  preload([...WK,G.escucha,G.descansa,G.jugo,G.podio,...(doneDays().length>=TOTAL-1?[G.gala]:[]),...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
  /* iOS pregunta por el micrófono cada vez que se abre la app instalada: el reloj espera la respuesta (hasta 15 s) para no comerse el calentamiento */
- run.hold=0;keepAwake();startMic();if(mic.kind==='native'&&!mic.on){run.hold=now();setTimeout(micRelease,15000)}
+ const lv=resume?liveMark():null,reload=!!(lv&&lv.id===sess.id&&Date.now()-lv.ts<3*60e3);
+ /* Tras una recarga reciente no se vuelve a pedir el micrófono solo: así iOS no la tumba otra vez; la píldora de arriba lo activa si quieres */
+ run.hold=0;keepAwake();if(!reload)startMic();if(mic.kind==='native'&&!mic.on){run.hold=now();setTimeout(micRelease,15000)}
  const nEx=PLAN[key].ex.length;
+ if(resume&&lv&&lv.id===sess.id&&lv.ph==='warm'&&!sess.sets.length&&!PLAN[key].fixed){const wi=Math.min(lv.warm||0,WARM.length-1);SND.empieza();say(`Retomamos el calentamiento. ${WARM[wi][0]}.`);warmStep(wi,true);return}
  if(resume){SND.empieza();say(`Retomamos ${PLAN[key].t}. `+stepText(cur(),true));setPhase('ready',{dur:15,cues:[{at:3,fn:countIn}],onEnd:startWork});return}
  saveSession(sess);SND.empieza();
  if(PLAN[key].fixed){say(`Sesión de ${PLAN[key].t}. ${PLAN[key].s}. `+stepText(cur(),true));setPhase('ready',{dur:10,cues:[{at:3,fn:countIn}],onEnd:startWork});return}
@@ -1355,7 +1362,7 @@ function repeatInfo(){const st=cur();say(run.phase==='rest'?`Quedan ${Math.ceil(
 function finish(manual,conf){
  const s=run.sess;s.t1=Date.now();saveSession(s);
  const dd=doneDays(),fin=counts(s)&&dd.length===TOTAL&&dd[TOTAL-1].id===s.id;
- run.active=false;run.paused=false;stopMic();releaseAwake();SND.final();
+ run.active=false;run.paused=false;stopMic();releaseAwake();SND.final();try{localStorage.removeItem(VIVO)}catch(_){}
  const names=[...new Set(s.sets.map(x=>x.ex))];
  let up=0,best=null;
  for(const n of names){
@@ -1529,7 +1536,7 @@ function renderHome(){
  sel=k;
  $('#hChip').innerHTML=`${I.day} `+(day<=TOTAL?`Día ${day} de ${TOTAL}`:`Día ${day} · mantenimiento`);$('#hChip').style.visibility=S.prog?'':'hidden';
  const last=S.sessions.filter(s=>!s.del).sort((a,b)=>b.t0-a.t0)[0];
- const canResume=!!(last&&!last.t1&&last.date===today&&PLAN[last.key]&&last.sets.length>0);
+ const lv=liveMark(),canResume=!!(last&&!last.t1&&last.date===today&&PLAN[last.key]&&(last.sets.length>0||(lv&&lv.id===last.id)));
  $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
  const info=`${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
  if(!canResume&&!S.prog){
@@ -1906,7 +1913,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.6';
+const APPV='2026-12-09.7';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
