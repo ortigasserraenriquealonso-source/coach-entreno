@@ -114,6 +114,9 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .opt span{font-size:15px;font-weight:700;color:var(--mute)}
 .opt.on{background:var(--ink);color:var(--cream)} .opt.on span{color:rgba(255,248,241,.7)}
 .lst{overflow:auto}
+/* En las listas largas, Volver queda fijo arriba al bajar */
+.lst>.top{position:sticky;top:max(14px,var(--sat));z-index:4}
+.lst>.top .ib{background:#fff;box-shadow:0 2px 10px rgba(46,42,59,.16)}
 .ttl{margin-top:14px}
 .opt>div{flex:1}
 .opt .ic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c1);display:grid;place-items:center}
@@ -130,8 +133,9 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .day summary::-webkit-details-marker{display:none}
 .day summary b{font-size:19px;font-weight:900}
 .day summary span{font-size:15px;font-weight:700;color:var(--mute)}
-.day .btn{margin:8px 0 16px;background:var(--c2)}
-.day .btn.warn{background:#FFC9DE}
+/* Borrar un día es lo más peligroso: va discreto, a la derecha, y pide un segundo toque */
+.day .del{display:block;margin:4px 0 12px auto;padding:10px 4px;min-height:44px;font-size:14px;font-weight:700;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.day .del.warn{color:#C2185B}
 .mu.flip img{transform:scaleX(-1)}
 #str .bar{display:block}
 #str .cd{display:grid;width:auto;min-width:0;height:44px;padding:0 16px;border-radius:22px;font-size:24px}
@@ -423,11 +427,9 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
     <button class="pic" data-go="lib" id="mProg"><i><img id="mProgImg" src="cuadros/fondos-3.webp?v=3" alt=""></i><b>Tu programa</b><span id="mNext"></span></button>
   </div>
   <div class="pills">
-    <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Historial</b><span id="mDays"></span></div></button>
-    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Peso y meta</b><span id="mBody"></span></div></button>
-    <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Comandos de voz</b><span>Lo que Pecoso te entiende</span></div></button>
-    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Ajustes</b><span>Voz, sonidos y micrófono</span></div></button>
-    <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Copia de seguridad</b><span id="mCopy"></span></div></button>
+    <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Historial</b></div></button>
+    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Peso y meta</b></div></button>
+    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Ajustes</b></div></button>
   </div>
   <div class="upd" id="upd"><span id="updTxt"></span><button id="updBtn">Actualizar</button></div>
   <div style="height:20px;flex:none"></div>
@@ -502,7 +504,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 
 <!-- Tu copia: guardarla fuera del teléfono -->
 <section id="copia" class="scr lst">
-  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <div class="top"><button class="ib up" data-to="set" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Copia de seguridad</h2>
   <p class="sub" id="cSub"></p>
   <div class="btns"><button class="btn p" id="cSave">Guardar copia</button><button class="btn s" id="cLoad">Recuperar una copia</button></div>
@@ -584,7 +586,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 
 <!-- Lo que le puedes decir -->
 <section id="cmds" class="scr lst">
-  <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
+  <div class="top"><button class="ib up" data-to="set" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Comandos de voz</h2>
   <div class="list">
     <div class="say"><b>«diez»</b><span>Cuántas hiciste</span></div>
@@ -618,6 +620,10 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
   <div class="btns"><button class="btn s" id="testBtn">Probar sonido</button><button class="btn s" id="micTestBtn">Probar micrófono</button></div>
   <p class="note center">En silencio, los pitidos no suenan.</p>
   <p class="sub center" id="micTestOut"></p>
+  <div class="pills">
+    <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Comandos de voz</b></div></button>
+    <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Copia de seguridad</b></div></button>
+  </div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -1254,6 +1260,8 @@ let goKey=null,goLoose=false;
 function startSession(key,resume){
  unlockAudio();
  $('#rHeard').textContent='';lastP='';tzHint($('#run'),'pecoso.tzr');
+ /* «o di “listo”» se muestra solo en las 2 primeras sesiones con micrófono */
+ if(micAvailable())try{localStorage.setItem('pecoso.listo',+(localStorage.getItem('pecoso.listo')||0)+1)}catch(_){}
  const loose=resume?resume.prog==='suelta':(goLoose||LOOSE.includes(key));
  const today=new Date(),day=loose?0:nextDay(),p=loose?LP:phaseOf(day),low=loose?false:lowSleep;
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,prog:loose?'suelta':(S.prog||'reco'),t0:Date.now(),t1:0,low,sets:[],k:0};
@@ -1383,7 +1391,7 @@ function finish(manual,conf){
   <div class="stage"><div class="mu" id="dMu"></div></div>
   <div class="fin">
    <h2>${fin?`¡${TOTAL} días!`:'¡Terminaste!'}</h2>
-   <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${s.sets.length}</div><span>series</span></div></div>
+   <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${s.sets.length}</div><span>${s.sets.length===1?'serie':'series'}</span></div></div>
    <div class="btns row"><button class="btn s" id="histBtn">Historial</button><button class="btn p" id="backBtn">Listo</button></div>
   </div>`;
  mu($('#dMu'),['P1','P2','P3'].includes(s.key)?G.masaje:fin?G.gala:G.podio);requestAnimationFrame(()=>{fitAll();encuadreFin()});
@@ -1474,7 +1482,7 @@ function render(){
   infoH=`<div class="center"><span class="big" id="tval"></span></div><p class="sub center one">Sigue: ${esc(nx?nx[2].toLowerCase():'el primer ejercicio')}</p>`;
   btnH='<button class="btn s" data-a="skipWarm">Saltar</button>';
  }else if(p==='ready'){
-  mu(mE,exKey(st.ex.n));chipH=`${I.glass} Prepárate · Ejercicio ${st.ei+1} de ${nEx}`;nameT=shortName(st.ex.n);
+  mu(mE,exKey(st.ex.n));chipH='';nameT=shortName(st.ex.n);
   infoH=goalH(st);
   const nl=noteLine(st);if(nl)infoH+=`<p class="note">${esc(nl)}</p>`;
   btnH='<button class="btn p" data-a="go">Vamos</button>';
@@ -1482,7 +1490,7 @@ function render(){
   mu(mE,exKey(st.ex.n));chipH=st.ex.emom?`${I.glass} Minuto · <span id="emomT"></span>`:'';nameT=shortName(st.ex.n);
   infoH=goalH(st)+(st.ex.fixed?`<p class="note">${esc(st.ex.tip)}</p>`:'');
   btnH='<button class="btn p" data-a="done">Terminé</button>';
-  hint.textContent=micAvailable()?'o di «listo»':'';
+  hint.textContent=micAvailable()&&+(localStorage.getItem('pecoso.listo')||0)<=2?'o di «listo»':'';
  }else if(p==='hold'||p==='switch'){
   mu(mE,exKey(st.ex.n));chipH=p==='hold'?`${I.play} Aguanta · serie ${st.i+1} de ${st.n}`:`${I.glass} Cambia de lado`;nameT=shortName(st.ex.n);
   infoH=`<div class="goal"><span class="big" id="tval"></span><span class="u">segundos${run.label?' · '+esc(run.label):''}</span></div>`+(st.ex.fixed?`<p class="note">${esc(st.ex.tip)}</p>`:'');
@@ -1564,9 +1572,7 @@ function renderHome(){
 function renderMore(p,k,info){
  const dd=doneDays().length+1;$('#mNext').textContent=S.prog?(dd<=TOTAL?`Día ${dd} de ${TOTAL}`:'Mantenimiento'):'Aún no eliges';$('#mProg').dataset.go=S.prog?'lib':'progs';if(S.prog)$('#mProgImg').src=thumb(PLAN[k].ex[0].n);
  const n=doneDays().length;
- const BN=bodyNow();$('#mBody').textContent=BN?`${BN.pl.kcal} kcal al día · ${num(BN.k.kg)} kg`:'Peso, grasa y calorías';
- $('#mCopy').textContent=copyAge();$('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
- $('#mDays').textContent=n?`${n===1?'1 entreno hecho':n+' entrenos hechos'} · ver o borrar`:'Tus entrenos hechos';
+ $('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
   renderHist();
 }
 /* ---------- Todos los entrenos ---------- */
@@ -1607,7 +1613,8 @@ function renderLib(pid){
 function renderPlan(k,loose){
  libK=k;planLoose=!!loose;const xs=partsOf(k),today=!loose&&!!S.prog&&k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
  $('#listTitle').textContent=PLAN[k].t;
- $('#planSub').textContent=loose?`${capi(PLAN[k].s)} · ${PLAN[k].min||estMin(buildQueue(k,LP,false))} min`:today?`Hoy · ${p.rir}`:capi(PLAN[k].s);
+ const nE=new Set(PLAN[k].ex.map(e=>e.n)).size,mins=loose?(PLAN[k].min||estMin(buildQueue(k,LP,false))):estMin(buildQueue(k,p,false));
+ $('#planSub').textContent=`${today&&!loose?'Hoy · ':''}${nE} ejercicios · ${mins} min`;
  $('#planGo').hidden=!loose;$('#planScr .ib.up').dataset.to=loose?'cat':'lib';
  $('#planList').innerHTML=xs.map((x,i)=>{
   let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?(x.r[0]===x.r[1]?x.r[0]:x.r[0]+'–'+x.r[1])+(x.seg?' s':''):'fallo'}`;
@@ -1738,7 +1745,7 @@ function renderHist(openId){
    return`<div><span>${esc(shortName(nm))}</span><em>${esc(serie([...n],[...a],u))}</em>${tag}</div>`}).join('');
   const dt=parseYmd(s.date);
   const meta=[DIAS[dt.getDay()].slice(0,3)+' '+dmy(s.date).slice(0,5),s.manual?'anotado a mano':s.t1?Math.round((s.t1-s.t0)/60000)+' min':'sin terminar',s.manual?'':s.sets.length+(s.sets.length===1?' serie':' series')].filter(Boolean).join(' · ');
-  return`<details class="day"${(openId?s.id===openId:s===latest)?' open':''}><summary><b>${d?'Día '+d:'Sesión'} · ${esc(PLAN[s.key]?PLAN[s.key].t:s.key)}</b><span>${esc(meta)}</span></summary>${rows?`<div class="rows">${rows}</div>`:''}<button class="btn" data-del="${esc(s.id)}">Borrar este día</button></details>`;
+  return`<details class="day"${(openId?s.id===openId:s===latest)?' open':''}><summary><b>${d?'Día '+d:'Sesión'} · ${esc(PLAN[s.key]?PLAN[s.key].t:s.key)}</b><span>${esc(meta)}</span></summary>${rows?`<div class="rows">${rows}</div>`:''}<button class="del" data-del="${esc(s.id)}">Borrar este día</button></details>`;
  }).join('');
  $('#autoNote').hidden=!done.some(s=>s.sets.some(x=>x.auto));
 }
@@ -1913,7 +1920,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.7';
+const APPV='2026-12-09.8';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
