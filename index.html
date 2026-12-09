@@ -689,7 +689,7 @@ addEventListener('resize',updTop);addEventListener('load',updTop);addEventListen
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/pareja',sol:'g/sol'};
+const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',gala:'g/gala',relax:'g/pareja',sol:'g/sol'};
 /* IV: versión de las imágenes. Súbela cuando cambien, para que el iPhone no siga mostrando las viejas. */
 const IV='?v=2';
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp${IV}`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp${IV}`);
@@ -981,7 +981,7 @@ function startSession(key,resume){
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,prog:loose?'suelta':(S.prog||'reco'),t0:Date.now(),t1:0,low,sets:[],k:0};
  Object.assign(run,{active:true,sess,q:buildQueue(key,p,sess.low,sess.id),k:resume?Math.min(sess.k,999):0,paused:false});
  if(run.k>=run.q.length)run.k=run.q.length-1;
- preload([...WK,G.escucha,G.descansa,G.jugo,G.podio,...new Set(run.q.map(s=>exKey(s.ex.n)))]);
+ preload([...WK,G.escucha,G.descansa,G.jugo,G.podio,...(doneDays().length>=TOTAL-1?[G.gala]:[]),...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
  keepAwake();startMic();
  const nEx=PLAN[key].ex.length;
@@ -1074,6 +1074,7 @@ function repeatInfo(){const st=cur();say(run.phase==='rest'?`Quedan ${Math.ceil(
 
 function finish(manual,conf){
  const s=run.sess;s.t1=Date.now();saveSession(s);
+ const dd=doneDays(),fin=counts(s)&&dd.length===TOTAL&&dd[TOTAL-1].id===s.id;
  run.active=false;run.paused=false;stopMic();releaseAwake();SND.final();
  const names=[...new Set(s.sets.map(x=>x.ex))];
  let up=0,best=null,list='';
@@ -1092,16 +1093,16 @@ function finish(manual,conf){
  let line;
  if(withPrev){line=`Subiste en ${up} de ${withPrev} ejercicios.`+(best?` Lo mejor: ${best.n}, ${best.d} más.`:'');txt+=' '+line}
  else{line='Primera vez con esta sesión: ya tienes tu marca para la próxima.';txt+=' '+line}
- say(txt+(manual?'':' Buen trabajo.'));
+ say(txt+(fin?` Completaste los ${TOTAL} días. Felicitaciones.`:manual?'':' Buen trabajo.'));
  $('#donebox').innerHTML=`
   <div class="stage"><div class="mu" id="dMu"></div></div>
   <div class="fin">
-   <h2>¡Terminaste!</h2>
+   <h2>${fin?`¡${TOTAL} días!`:'¡Terminaste!'}</h2>
    <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${s.sets.length}</div><span>series</span></div></div>
    <div class="strip">${list||'<div style="grid-column:1/-1;align-items:center"><b>No se anotó ninguna serie.</b></div>'}</div>
    <div class="btns"><button class="btn p sm" id="backBtn">Listo</button></div>
   </div>`;
- mu($('#dMu'),G.podio);
+ mu($('#dMu'),fin?G.gala:G.podio);
  $('#backBtn').onclick=()=>{renderHome();view('home','cielo')};
  setPhase('done',{});
 }
@@ -1557,7 +1558,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.20';
+const APPV='2026-12-08.21';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
