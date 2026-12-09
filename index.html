@@ -205,7 +205,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .gal{display:flex;flex-direction:column;gap:14px;margin-top:18px;flex:none}
 .wk{display:block;text-align:left;padding:12px 12px 16px;border-radius:28px;background:rgba(255,255,255,.7)}
 .wk .th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.wk .th img{width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:18px;display:block}
+.wk .th img{background:rgba(46,42,59,.06);width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:18px;display:block}
 .wk .tt{display:flex;align-items:center;gap:10px;margin:12px 6px 0}
 .wk .tt div{flex:1}
 .wk b{display:block;font-size:21px;font-weight:900}
@@ -213,7 +213,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .tag{flex:none;font-size:13px;font-weight:900;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--cream)}
 .exg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:18px;flex:none}
 .exg button{display:flex;flex-direction:column;gap:8px;text-align:left}
-.exg img{width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:22px;display:block;box-shadow:0 12px 24px -16px rgba(46,42,59,.45)}
+.exg img{background:rgba(46,42,59,.06);width:100%;aspect-ratio:.8;object-fit:cover;object-position:50% 40%;border-radius:22px;display:block;box-shadow:0 12px 24px -16px rgba(46,42,59,.45)}
 .exg b{font-size:16px;font-weight:900;line-height:1.2;padding:0 4px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exg span{font-size:14px;font-weight:800;color:var(--mute);padding:0 4px;margin-top:-4px;font-variant-numeric:tabular-nums}
 .card{background:rgba(255,255,255,.8);border-radius:24px;padding:4px 20px 20px;margin-top:16px}
@@ -260,7 +260,8 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .duo2 input,.duo2 select{min-width:0;width:100%}
 .hero{margin:-6px -20px -18px;flex:none}
 .hero img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 55%,transparent 100%)}
-#progs .lbl{margin:24px 6px 0}#progs .gal{margin-top:10px}
+#progs .lbl,#lib .lbl{margin:24px 6px 0}#progs .gal,#lib .gal{margin-top:10px}
+.quiet{flex:none;align-self:center;margin-top:18px;min-height:54px;padding:0 20px;font-weight:800;font-size:16px;color:rgba(46,42,59,.6)}
 #lib .btns{margin-top:14px;align-items:stretch}
 #planScr .btns{margin-top:18px;align-items:stretch}
 .lbl{display:block;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-top:14px}
@@ -364,15 +365,14 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <h2 class="ttl">Más</h2>
   <div class="duo">
     <button class="pic" data-go="progs"><i><img src="cuadros/dominadas-3.webp?v=2" alt=""></i><b>Entrenos</b><span>Programas y rutinas</span></button>
-    <button class="pic" data-go="estira"><i><img src="cuadros/st-mariposa-3.webp?v=2" alt=""></i><b>Estiramientos</b><span>17 min, relajantes</span></button>
+    <button class="pic" data-go="lib" id="mProg"><i><img id="mProgImg" src="cuadros/fondos-3.webp?v=2" alt=""></i><b>Tu programa</b><span id="mNext"></span></button>
   </div>
   <div class="pills">
-    <button class="pill" data-go="lib" style="--pc:#D7ECFF"><span class="ic" data-i="list"></span><div><b>Lo que sigue</b><span id="mNext"></span></div></button>
-    <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Tus días</b><span id="mDays"></span></div></button>
-    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Progreso</b><span id="mBody"></span></div></button>
-    <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Lo que le puedes decir</b><span>Para no tocar el celular</span></div></button>
-    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Voz y micrófono</b><span>Sonidos, voz y si te escucha</span></div></button>
-    <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Tu copia</b><span id="mCopy"></span></div></button>
+    <button class="pill" data-go="days" style="--pc:#FFDCCD"><span class="ic" data-i="cal"></span><div><b>Historial</b><span id="mDays"></span></div></button>
+    <button class="pill" data-go="cuerpo" style="--pc:#D3F2E3"><span class="ic" data-i="body"></span><div><b>Peso y meta</b><span id="mBody"></span></div></button>
+    <button class="pill" data-go="cmds" style="--pc:#E6DDFF"><span class="ic" data-i="talk"></span><div><b>Comandos de voz</b><span>Lo que Pecoso te entiende</span></div></button>
+    <button class="pill" data-go="set" style="--pc:#FFEDB3"><span class="ic" data-i="gear"></span><div><b>Ajustes</b><span>Voz, sonidos y micrófono</span></div></button>
+    <button class="pill" data-go="copia" style="--pc:#FFDDEB"><span class="ic" data-i="save"></span><div><b>Copia de seguridad</b><span id="mCopy"></span></div></button>
   </div>
   <div class="upd" id="upd"><span id="updTxt"></span><button id="updBtn">Actualizar</button></div>
   <div style="height:20px;flex:none"></div>
@@ -381,7 +381,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <!-- Tus días: borrar o agregar -->
 <section id="days" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><button class="mini" id="copyBtn">Copiar</button></div>
-  <h2 class="ttl">Tus días</h2>
+  <h2 class="ttl">Historial</h2>
   <p class="sub" id="dSub"></p>
   <div class="btns"><button class="btn s" id="addBtn"></button></div>
   <div class="days" id="hist"></div>
@@ -393,7 +393,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="cuerpo" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span><button class="mini" id="bEdit" hidden>Mis datos</button></div>
   <div class="hero"><img id="bHero" alt=""></div>
-  <h2 class="ttl">Progreso</h2>
+  <h2 class="ttl">Peso y meta</h2>
   <div id="bForm" class="card" hidden>
     <div class="duo2">
       <label class="f">Sexo<select id="pSexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></label>
@@ -447,7 +447,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <!-- Tu copia: guardarla fuera del teléfono -->
 <section id="copia" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Tu copia</h2>
+  <h2 class="ttl">Copia de seguridad</h2>
   <p class="sub" id="cSub"></p>
   <div class="btns"><button class="btn p" id="cSave">Guardar copia</button><button class="btn s" id="cLoad">Recuperar una copia</button></div>
   <input type="file" id="cFile" accept=".json,application/json,text/plain" hidden>
@@ -475,8 +475,10 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
   <div class="top"><button class="ib up" data-to="progs" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl" id="libTitle"></h2>
   <p class="sub" id="libSub"></p>
-  <div class="btns"><button class="btn p" id="progPick">Elegir este programa</button></div>
+  <div class="btns" id="pickBox"><button class="btn p" id="progPick">Elegir este programa</button></div>
+  <span class="lbl" id="libLbl"></span>
   <div class="gal" id="libList"></div>
+  <button class="quiet" id="progDrop" hidden>Dejar este programa</button>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -521,7 +523,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <!-- Lo que le puedes decir -->
 <section id="cmds" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Lo que le puedes decir</h2>
+  <h2 class="ttl">Comandos de voz</h2>
   <div class="list">
     <div class="say"><b>«diez»</b><span>Cuántas hiciste</span></div>
     <div class="say"><b>«listo»</b><span>Terminaste la serie</span></div>
@@ -540,7 +542,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <!-- Voz y micrófono -->
 <section id="set" class="scr lst">
   <div class="top"><button class="ib up" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Voz y micrófono</h2>
+  <h2 class="ttl">Ajustes</h2>
   <div class="card">
     <label class="ck"><input type="checkbox" id="sVoz"> Que Pecoso hable</label>
     <label class="f">Voz<select id="sVoice"></select></label>
@@ -622,7 +624,7 @@ function fit(el,min=20){if(!el.isConnected)return;el.style.fontSize='';el.style.
 const fitAll=()=>{document.querySelectorAll('h2').forEach(e=>fit(e));document.querySelectorAll('.exg b').forEach(e=>fit(e,12))};
 new MutationObserver(ms=>{const s=new Set();let g=false;ms.forEach(m=>{const t=m.target.nodeType===1?m.target:m.target.parentElement;const h=t?.closest?.('h2');if(h)s.add(h);if(t?.closest?.('.exg'))g=true});s.forEach(e=>fit(e));if(g)requestAnimationFrame(()=>document.querySelectorAll('.exg b').forEach(e=>fit(e,12)))}).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
 addEventListener('resize',fitAll);
-function view(v,t){document.body.dataset.view=v;if(t)theme(t);try{setTop()}catch(_){}requestAnimationFrame(fitAll)}
+function view(v,t){document.body.dataset.view=v;if(t)theme(t);updTop();requestAnimationFrame(fitAll)}
 
 /* Color del tope de la pantalla visible, para la franja de la hora */
 const TBC={};
@@ -731,35 +733,35 @@ document.addEventListener('pointerdown',unlockAudio,{passive:true});
 
 /* ---------- La rutina (Plan de recomposición corporal: 30 días) ---------- */
 const PLAN={
- A:{t:'Torso A',s:'empuje',ex:[
+ A:{t:'Pecho y hombros',s:'empuje',ex:[
   {n:'Fondos en aros',tip:'con liga si hace falta',s:4,r:[6,10],d:120},
   {n:'Flexiones en aros',tip:'aros a 10 cm del suelo',s:4,r:[8,15],d:90},
   {n:'Flexiones pike en el mat',tip:'hombros',s:3,r:[8,12],d:90},
   {n:'Remo en aros',s:3,r:[10,12],d:90},
   {n:'Extensión de tríceps en aros',s:3,r:[10,15],d:60},
   {n:'Elevaciones laterales con liga',s:3,r:[15,20],d:45}]},
- PA:{t:'Pierna A',s:'cuádriceps',ex:[
+ PA:{t:'Sentadillas',s:'muslos y glúteos',ex:[
   {n:'Sentadilla búlgara',tip:'pie trasero en el aro',s:4,r:[8,12],d:90,lado:'pierna'},
   {n:'Sentadilla a una pierna',tip:'pistol, sujetándote de los aros',s:3,r:[6,10],d:90,lado:'pierna'},
   {n:'Sentadilla sissy',tip:'sujetándote de los aros',s:3,r:[10,15],d:60},
   {n:'Hip thrust a una pierna',tip:'en el mat',s:3,r:[10,15],d:60,lado:'pierna'},
   {n:'Elevación de talones a una pierna',s:3,r:[15,20],d:45},
   {n:'Hollow hold',s:3,r:[20,40],d:45,seg:1}]},
- B:{t:'Torso B',s:'tirón',ex:[
+ B:{t:'Espalda y bíceps',s:'tirón',ex:[
   {n:'Dominadas pronas',tip:'con liga, o negativas de 5 segundos',s:4,r:[5,8],d:120},
   {n:'Remo en aros, pies adelantados',s:4,r:[8,12],d:90},
   {n:'Dominadas supinas con liga',s:3,r:[6,10],d:90},
   {n:'Face pull en aros',s:3,r:[12,15],d:60},
   {n:'Curl de bíceps en aros',s:3,r:[10,15],d:60},
   {n:'Flexiones en aros al fallo',s:2,r:null,d:90,fallo:1}]},
- PB:{t:'Pierna B',s:'posterior y core',ex:[
+ PB:{t:'Glúteos y abdomen',s:'parte de atrás de la pierna y core',ex:[
   {n:'Curl femoral en aros',tip:'talones en los aros, acostado en el mat',s:4,r:[6,12],d:90},
   {n:'Peso muerto a una pierna',tip:'apoyo ligero en un aro',s:3,r:[10,12],d:60,lado:'pierna'},
   {n:'Zancada hacia atrás',s:3,r:[10,12],d:60,lado:'pierna'},
   {n:'Puente de glúteo a una pierna',tip:'pausa de 2 segundos arriba',s:3,r:[12,15],d:60,lado:'pierna'},
   {n:'Elevación de rodillas colgado',tip:'en la barra',s:3,r:[10,15],d:60},
   {n:'Plancha lateral',s:3,r:[30,45],d:45,seg:1,lado:'lado'}]},
- C:{t:'Torso C',s:'hombros y brazos',ex:[
+ C:{t:'Torso completo',s:'hombros y brazos',ex:[
   {n:'Fondos en aros',s:3,r:[8,12],d:90},
   {n:'Dominadas supinas o neutras con liga',s:3,r:[6,10],d:90},
   {n:'Flexiones en aros con pausa',tip:'pausa de 2 segundos abajo',s:3,r:[10,15],d:90},
@@ -788,7 +790,7 @@ Object.assign(PLAN,{
 const LOOSE=['core','brazos','piernas'];
 const LP={k:2,t:'Rutina suelta',rir:'Deja 2 repeticiones en reserva.'};
 /* Programas: uno se elige y marca el día a día. Para sumar otro (pilates, yoga, gimnasio), se agrega aquí. */
-const PROGS={reco:{t:'Recomposición en casa',s:'21 días · aros, liga y barra',d:'Torso y pierna que rotan. Cada día la meta sube un poco.',keys:['A','PA','B','PB','C']}};
+const PROGS={reco:{t:'Recomposición en casa',s:'21 días · aros, liga y barra',d:'Para ganar músculo y bajar grasa en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
 const WEEK={1:'A',2:'PA',4:'B',5:'PB',6:'C'};
 const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4'];
 const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Círculos de brazos',35,'Círculos de brazos'],['Diez dislocaciones de hombro con la liga',50,'10 dislocaciones con liga'],['Diez retracciones de escápulas, colgado de la barra',50,'10 retracciones colgado'],['Quince sentadillas sin peso',45,'15 sentadillas sin peso'],['Toma agua y prepara el primer ejercicio',60,'Toma agua y prepárate']];
@@ -1226,11 +1228,11 @@ function renderHome(){
  renderMore(p,k,info);micNote();
 }
 function renderMore(p,k,info){
- $('#mNext').textContent=S.prog?`${PLAN[k].t} · ${info}`:'Elige un programa';$('#mNext').closest('[data-go]').dataset.go=S.prog?'lib':'progs';
+ const dd=doneDays().length+1;$('#mNext').textContent=S.prog?(dd<=TOTAL?`Día ${dd} de ${TOTAL}`:'Mantenimiento'):'Aún no eliges';$('#mProg').dataset.go=S.prog?'lib':'progs';if(S.prog)$('#mProgImg').src=thumb(PLAN[k].ex[0].n);
  const n=doneDays().length;
- const BN=bodyNow();$('#mBody').textContent=BN?`${BN.pl.kcal} kcal al día · ${num(BN.k.kg)} kg`:'Calorías, grasa y tu meta';
+ const BN=bodyNow();$('#mBody').textContent=BN?`${BN.pl.kcal} kcal al día · ${num(BN.k.kg)} kg`:'Peso, grasa y calorías';
  $('#mCopy').textContent=copyAge();$('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
- $('#mDays').textContent=n?`${n===1?'1 hecho':n+' hechos'} · borrar o agregar`:'Borrar o agregar un día';
+ $('#mDays').textContent=n?`${n===1?'1 entreno hecho':n+' entrenos hechos'} · ver o borrar`:'Tus entrenos hechos';
   renderHist();
 }
 /* ---------- Todos los entrenos ---------- */
@@ -1241,7 +1243,7 @@ const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):
 let libK='A',libI=0;
 const thumb=n=>{const k=exKey(n);return k.startsWith('g/')?`cuadros/guia-${k.slice(2)}.webp${IV}`:`cuadros/${k.slice(3)}-3.webp${IV}`};
 let libP='reco',planLoose=false;
-const wkCard=(attr,ims,t,sub,tag)=>`<button class="wk" ${attr}><div class="th">${ims.map(x=>`<img src="${x}" alt="" loading="lazy">`).join('')}</div><div class="tt"><div><b>${esc(t)}</b><span>${esc(sub)}</span></div>${tag?`<span class="tag">${tag}</span>`:''}</div></button>`;
+const wkCard=(attr,ims,t,sub,tag)=>`<button class="wk" ${attr}><div class="th">${ims.map(x=>`<img src="${x}" alt="">`).join('')}</div><div class="tt"><div><b>${esc(t)}</b><span>${esc(sub)}</span></div>${tag?`<span class="tag">${tag}</span>`:''}</div></button>`;
 const STH=['respira','gato-vaca','mariposa'].map(x=>`cuadros/st-${x}-3.webp${IV}`);
 function renderProgs(){
  $('#progList').innerHTML=Object.entries(PROGS).map(([id,P])=>wkCard(`data-p="${id}"`,P.keys.slice(0,3).map(k=>thumb(PLAN[k].ex[0].n)),P.t,P.s,S.prog===id?'El tuyo':'')).join('');
@@ -1249,9 +1251,11 @@ function renderProgs(){
 }
 function renderLib(pid){
  libP=pid||S.prog||'reco';const P=PROGS[libP],mine=S.prog===libP;
- $('#libTitle').textContent=P.t;$('#libSub').textContent=P.d;
- $('#progPick').textContent=mine?'Dejar este programa':'Elegir este programa';$('#progPick').className=mine?'btn s sm':'btn p';
- $('#libList').innerHTML=P.keys.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="" loading="lazy">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${capi(PLAN[k].s)} · ${partsOf(k).length} ejercicios</span></div>${mine&&k===sel?'<span class="tag">Hoy</span>':''}</div></button>`).join('');
+ const day=nextDay();
+ $('#libTitle').textContent=P.t;$('#libSub').textContent=mine?`Es tu programa. Vas en el Día ${Math.min(day,TOTAL)} de ${TOTAL}.`:P.d;
+ $('#pickBox').hidden=mine;$('#progDrop').hidden=!mine;
+ $('#libLbl').textContent=`${P.keys.length} sesiones que se turnan`;
+ $('#libList').innerHTML=P.keys.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,phaseOf(day),false))} min</span></div>${mine&&k===sel?'<span class="tag">Hoy</span>':''}</div></button>`).join('');
 }
 function renderPlan(k,loose){
  libK=k;planLoose=!!loose;const xs=partsOf(k),today=!loose&&!!S.prog&&k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
@@ -1260,7 +1264,7 @@ function renderPlan(k,loose){
  $('#planGo').hidden=!loose;$('#planScr .ib.up').dataset.to=loose?'progs':'lib';
  $('#planList').innerHTML=xs.map((x,i)=>{
   let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?x.r[0]+'–'+x.r[1]+(x.seg?' s':''):'fallo'}`;
-  return`<button data-x="${i}"><img src="${thumb(x.n)}" alt="" loading="lazy"><b>${esc(shortName(x.n))}</b><span>${esc(em)}</span></button>`}).join('');
+  return`<button data-x="${i}"><img src="${thumb(x.n)}" alt=""><b>${esc(shortName(x.n))}</b><span>${esc(em)}</span></button>`}).join('');
 }
 function renderEx(i){
  const xs=partsOf(libK);libI=(i+xs.length)%xs.length;const x=xs[libI];
@@ -1454,6 +1458,8 @@ $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$(
 {const h=$('#bHero');h.decoding='sync';h.src='cuadros/cuerpo-cinta.webp'+IV;h.decode&&h.decode().catch(()=>{})}
 /* La lámina de «Estiramientos» se baja desde el inicio: al abrirla ya está lista y el color de arriba sale al instante */
 const PRE=[];for(const x of srcsOf('st/nino')){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}
+/* Las miniaturas de Entrenos y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
+setTimeout(()=>{const u=new Set([...STH,...Object.values(PLAN).flatMap(P=>P.ex.map(e=>thumb(e.n)))]);for(const x of u){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}},800);
 function renderBody(msg){
  const B=bodyNow();
  if(!B){fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;return}
@@ -1516,7 +1522,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.13';
+const APPV='2026-12-08.14';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1578,7 +1584,9 @@ $('#progList').addEventListener('click',e=>{const b=e.target.closest('[data-p]')
 $('#looseList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;
  if(k==='est'){mu($('#estMu'),'st/nino');$('#estira .ib.up').dataset.to='progs';view('estira',THV.estira);return}
  renderPlan(k,true);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
-$('#progPick').addEventListener('click',()=>{if(S.prog===libP){S.prog='';saveSettings();renderLib(libP);return}S.prog=libP;saveSettings();goHome()});
+$('#progPick').addEventListener('click',()=>{S.prog=libP;saveSettings();goHome()});
+$('#progDrop').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Toca otra vez para dejarlo';setTimeout(()=>{b.classList.remove('warn');b.textContent='Dejar este programa'},4000);return}
+ b.classList.remove('warn');b.textContent='Dejar este programa';S.prog='';saveSettings();renderProgs();view('progs',THV.progs)});
 $('#looseGo').addEventListener('click',()=>{unlockAudio();goKey=libK;goLoose=true;lowSleep=false;if(!S.micAsked&&micPossible()){mu($('#micMu'),G.escucha);view('mic','mante');return}startSession(goKey)});
 $('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
 $('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila')});
