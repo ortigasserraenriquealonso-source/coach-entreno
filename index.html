@@ -1666,6 +1666,11 @@ function strAdvance(){
  if(str.ph==='rest'){strGo(str.i+1);return}
  if(str.ph==='hold'){soft(false);if(x.lado&&!str.side){str.side=1;strPrep();return}if(x.rest){strPhase('rest',x.rest);return}strGo(str.i+1)}
 }
+/* Tocar a la izquierda: en el «Acomódate» vuelve a la postura anterior; aguantando o descansando, empieza la misma postura desde el «Acomódate» */
+function strBack(){
+ if(str.ph==='prep'){if(str.side){str.side=0;strPrep()}else strGo(str.i-1);return}
+ if(str.ph==='hold'||str.ph==='rest')strPrep();
+}
 function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
  $('#str').classList.add('done');mu($('#strMu'),G.mat);$('#strMu').classList.remove('flip');
@@ -1896,7 +1901,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.4';
+const APPV='2026-12-09.5';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1984,7 +1989,7 @@ $('#exTz').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(
 $('#strTz').addEventListener('click',e=>{
  const b=e.target.closest('[data-z]');if(!b||!str.on)return;const z=b.dataset.z;$('#str').classList.remove('tzh');
  if(z==='pause'){const p=!str.paused;strPause(p);if(!p){const i=b.querySelector('i');i.innerHTML=TZ.play;b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350)}return}
- if(str.paused)strPause(false);strGo(str.i+(z==='next'?1:-1));
+ if(str.paused)strPause(false);if(z==='next')strAdvance();else strBack();
  b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350);
 });
 $('#strPause').addEventListener('click',()=>strPause(!str.paused));
