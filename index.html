@@ -423,7 +423,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Más</h2>
   <div class="duo">
-    <button class="pic" data-go="progs"><i><img src="cuadros/dominadas-3.webp?v=3" alt=""></i><b>Entrenos</b><span>Programas y sesiones</span></button>
+    <button class="pic" data-go="progs"><i><img src="cuadros/dominadas-3.webp?v=3" alt=""></i><b>Rutinas</b><span>Programas y sesiones</span></button>
     <button class="pic" data-go="lib" id="mProg"><i><img id="mProgImg" src="cuadros/fondos-3.webp?v=3" alt=""></i><b>Tu programa</b><span id="mNext"></span></button>
   </div>
   <div class="pills">
@@ -520,7 +520,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 <!-- La sesión, serie por serie -->
 <section id="progs" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
-  <h2 class="ttl">Entrenos</h2>
+  <h2 class="ttl">Rutinas</h2>
   <div id="secList"></div>
   <div style="height:24px;flex:none"></div>
 </section>
@@ -1066,7 +1066,7 @@ Object.assign(PLAN,{
  ]}
 });
 const LOOSE=['H1','H2','H3','Q1','Q2','Q3','P1','P2','P3'];
-/* Entrenos: arriba los programas (varios días, mueven el Día N); abajo las sesiones, agrupadas por tipo. Un tipo sin sesiones no se muestra. */
+/* Rutinas: arriba los programas (varios días, mueven el Día N); abajo las sesiones, agrupadas por tipo. Un tipo sin sesiones no se muestra. */
 const PLIST=['reco'];
 const CATS=[{id:'musc',t:'Fuerza',img:'curl-biceps',it:['H1','H2','H3']},{id:'grasa',t:'Quema de grasa',img:'sentadilla',it:['Q1','Q2','Q3']},{id:'pilates',t:'Pilates',img:'p-imprint',it:['P1','P2','P3']},{id:'est',t:'Estiramientos',img:'st-nino',it:['est','E1','E2']}];
 const LP={k:2,t:'Sesión',rir:'Deja 2 repeticiones en reserva.'};
@@ -1551,7 +1551,7 @@ function renderHome(){
   $('#home').dataset.mood='hola';mu($('#homeMu'),portada());
   $('#hTitle').textContent='Bienvenido';
   $('#hSub').textContent='Elige qué entrenar.';
-  $('#startBtn').textContent='Ver entrenos';$('#startBtn').className='btn p sm';
+  $('#startBtn').textContent='Ver rutinas';$('#startBtn').className='btn p sm';
  }else if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
   $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
   $('#hChip').innerHTML=`${I.day} Día ${done.length} de ${TOTAL} ✓`;
@@ -1575,7 +1575,7 @@ function renderMore(p,k,info){
  $('[data-go=copia]').hidden=inArtifact; // dentro de Claude ya se guarda en la nube
   renderHist();
 }
-/* ---------- Todos los entrenos ---------- */
+/* ---------- Todas las rutinas ---------- */
 const KEYS=['A','PA','B','PB','C'];
 const partsOf=k=>PLAN[k].ex.flatMap(e=>e.ss?[e,{...e,n:e.ss,ss:null,tip:'en superserie con '+e.n}]:[e]);
 const rango=x=>x.r?`${x.r[0]===x.r[1]?x.r[0]:x.r[0]+' a '+x.r[1]}${x.seg?' s':''}`:'al fallo';
@@ -1856,7 +1856,7 @@ $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$(
 {const h=$('#hHero');h.decoding='sync';h.src='cuadros/historial.webp'+IV;h.decode&&h.decode().catch(()=>{})}
 /* La lámina de «Estiramientos» se baja desde el inicio: al abrirla ya está lista y el color de arriba sale al instante */
 const PRE=[];for(const x of srcsOf('st/nino')){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}
-/* Las miniaturas de Entrenos y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
+/* Las miniaturas de Rutinas y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
 setTimeout(()=>{const u=new Set([...STH,...Object.values(PLAN).flatMap(P=>P.ex.map(e=>thumb(e.n)))]);for(const x of u){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}},800);
 function renderBody(msg){
  const B=bodyNow();
@@ -1920,7 +1920,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.8';
+const APPV='2026-12-09.9';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
