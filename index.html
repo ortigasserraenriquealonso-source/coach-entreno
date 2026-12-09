@@ -736,7 +736,7 @@ const SND={
 };
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 
-/* ---------- La rutina (Plan de recomposición corporal: 30 días) ---------- */
+/* ---------- La rutina (programa Ganar músculo, cuerpo completo) ---------- */
 const PLAN={
  A:{t:'Pecho y hombros',s:'empuje',ex:[
   {n:'Fondos en aros',tip:'con liga si hace falta',s:4,r:[6,10],d:120},
@@ -797,7 +797,7 @@ const LOOSE=['core','brazos','piernas'];
 const SECS=[{t:'Musculación',it:[{p:'reco'},{l:'core'},{l:'brazos'},{l:'piernas'}]},{t:'Estiramientos',it:[{l:'est'}]}];
 const LP={k:2,t:'Rutina suelta',rir:'Deja 2 repeticiones en reserva.'};
 /* Programas: uno se elige y marca el día a día. Para sumar otro (pilates, yoga, gimnasio), se agrega aquí. */
-const PROGS={reco:{t:'Recomposición en casa',s:'Programa de 21 días',d:'Para ganar músculo y bajar grasa en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
+const PROGS={reco:{t:'Ganar músculo',s:'Cuerpo completo · 21 días',d:'Todo el cuerpo, en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
 const WEEK={1:'A',2:'PA',4:'B',5:'PB',6:'C'};
 const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4'];
 const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Círculos de brazos',35,'Círculos de brazos'],['Diez dislocaciones de hombro con la liga',50,'10 dislocaciones con liga'],['Diez retracciones de escápulas, colgado de la barra',50,'10 retracciones colgado'],['Quince sentadillas sin peso',45,'15 sentadillas sin peso'],['Toma agua y prepara el primer ejercicio',60,'Toma agua y prepárate']];
@@ -1540,7 +1540,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.17';
+const APPV='2026-12-08.18';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
