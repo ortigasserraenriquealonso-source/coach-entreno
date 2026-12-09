@@ -423,6 +423,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
 <section id="more" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">¿Qué hacemos hoy?</h2>
+  <p class="sub" id="mToday" hidden></p>
   <div class="btns" id="goBox" hidden><button class="btn p" id="goToday">Entrenar ahora</button></div>
   <div class="duo">
     <button class="pic" data-go="progs"><i><img src="cuadros/dominadas-3.webp?v=3" alt=""></i><b>Rutinas</b><span>Programas y sesiones</span></button>
@@ -1544,33 +1545,20 @@ function estMin(q){return Math.round(((q[0]?.ex.fixed?0:300)+q.reduce((a,s)=>a+(
 function renderHome(){
  const today=ymd(new Date()),done=doneDays(),day=done.length+1,p=phaseOf(day),k=keyOfDay(day);
  sel=k;
- $('#hChip').innerHTML=`${I.day} `+(day<=TOTAL?`Día ${day} de ${TOTAL}`:`Día ${day} · mantenimiento`);$('#hChip').style.visibility=S.prog?'':'hidden';
+ /* La portada solo saluda; lo del día (qué toca, si ya cumpliste) va en «¿Qué hacemos hoy?» */
+ $('#hChip').style.visibility='hidden';
  const last=S.sessions.filter(s=>!s.del).sort((a,b)=>b.t0-a.t0)[0];
  const lv=liveMark(),canResume=!!(last&&!last.t1&&last.date===today&&PLAN[last.key]&&(last.sets.length>0||(lv&&lv.id===last.id)));
- $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn '+(canResume?'p':'s');$('#startBtn').hidden=canResume;
+ const doneToday=!canResume&&done.some(s=>s.date===today&&!s.manual);
+ $('#resumeBtn').hidden=!canResume;$('#resumeBtn').className='btn p sm';$('#startBtn').hidden=canResume;
  const info=`${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,p,false))} min`;
- if(!canResume&&!S.prog){
-  $('#home').dataset.mood='hola';mu($('#homeMu'),portada());
-  $('#hTitle').textContent='Bienvenido';
-  $('#hSub').textContent='Elige qué entrenar.';
-  $('#startBtn').className='btn p sm';
- }else if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
-  $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
-  $('#hChip').innerHTML=`${I.day} Día ${done.length} de ${TOTAL} ✓`;
-  $('#hTitle').textContent='Cumpliste hoy ✓';
-  $('#hSub').textContent=`Mañana toca ${PLAN[k].t}.`;
-  $('#startBtn').className='btn p sm';
- }else{
-  const h=new Date().getHours();
-  $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
-  if(canResume)$('#resumeBtn').className='btn p sm';
-  mu($('#homeMu'),portada());
-  $('#hTitle').textContent='Bienvenido';
-  $('#hSub').textContent=canResume?`Te quedaste en ${PLAN[last.key].t}.`:`Hoy toca ${PLAN[k].t}.`;
- }
- /* El botón de abajo lleva a «¿Qué hacemos hoy?»; ahí está «Entrenar ahora» si hay sesión del programa pendiente */
- $('#startBtn').textContent='Empecemos';
- $('#goBox').hidden=!(S.prog&&!canResume&&!done.some(s=>s.date===today&&!s.manual));
+ $('#home').dataset.mood='hola';mu($('#homeMu'),portada());
+ $('#hTitle').textContent='Bienvenido';
+ $('#hSub').textContent='Te estábamos esperando.';
+ $('#startBtn').textContent='Empecemos';$('#startBtn').className='btn p sm';
+ $('#goBox').hidden=!(S.prog&&!canResume&&!doneToday);
+ $('#mToday').textContent=!S.prog?'':doneToday?`Cumpliste hoy ✓ · Mañana toca ${PLAN[k].t}.`:`Hoy toca ${PLAN[k].t}.`;
+ $('#mToday').hidden=!$('#mToday').textContent;
  renderMore(p,k,info);micNote();
 }
 function renderMore(p,k,info){
@@ -1924,7 +1912,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.10';
+const APPV='2026-12-09.11';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
