@@ -152,13 +152,14 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 /* Inicio cuando ya entrenaste (A): el parque llena la pantalla y el texto va sobre el pasto */
 #home[data-mood=done]{background:linear-gradient(#a5d3fd 0 170px,#cbe7a8 170px)}
 #home[data-mood=done]>.top{position:relative;z-index:2}
-#home[data-mood=done] .stage{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 64px);height:590px;margin:0;z-index:0}
+#home[data-mood=done] .stage{position:absolute;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 64px);height:min(590px,calc(100% - max(14px,env(safe-area-inset-top)) - 64px - 150px));margin:0;z-index:0}
 #home[data-mood=done] .stage::before{content:"";position:absolute;left:0;right:0;top:0;height:50px;background:linear-gradient(#a5d3fd,rgba(165,211,253,0));z-index:2}
 #home[data-mood=done] .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,rgba(203,231,168,0),#cbe7a8);z-index:2}
 #home[data-mood=done] .mu{position:absolute;inset:0;width:auto;height:auto;aspect-ratio:auto;transform:none;border-radius:0;box-shadow:none;background:transparent}
 #home[data-mood=done] .mu img{object-fit:cover;object-position:50% 0;transform:none;-webkit-mask-image:none;mask-image:none}
+@media (max-height:760px){#home[data-mood=done] .mu img{object-position:50% 40%}#home[data-mood=done] .stage::after{height:60px}}
 #home[data-mood=done] #hTitle{margin-top:auto;text-align:center;position:relative;z-index:2}
-#home[data-mood=done] #hSub{display:none}
+#home[data-mood=done] #hSub{text-align:center;position:relative;z-index:2;margin-bottom:34px}
 #home[data-mood=done] .btns{position:relative;z-index:2;margin-bottom:26px}
 #home[data-mood=done] .btn.s{background:rgba(255,255,255,.62)}
 #home .lnk{display:none}
@@ -1219,9 +1220,10 @@ function renderHome(){
   $('#startBtn').textContent='Ver entrenos';$('#startBtn').className='btn p sm';
  }else if(!canResume&&done.some(s=>s.date===today&&!s.manual)){
   $('#home').dataset.mood='done';mu($('#homeMu'),G.relax);
-  $('#hTitle').textContent='Hoy ya entrenaste ✓';
-  $('#hSub').textContent='';
-  $('#startBtn').textContent='Entrenar igual';$('#startBtn').className='btn s sm';
+  $('#hChip').innerHTML=`${I.day} Día ${done.length} de ${TOTAL} ✓`;
+  $('#hTitle').textContent='Cumpliste hoy ✓';
+  $('#hSub').textContent=`Mañana toca ${PLAN[k].t}.`;
+  $('#startBtn').hidden=true;
  }else{
   const h=new Date().getHours();
   $('#home').dataset.mood='hola';$('#startBtn').className='btn p sm';
@@ -1538,7 +1540,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.15';
+const APPV='2026-12-08.16';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
