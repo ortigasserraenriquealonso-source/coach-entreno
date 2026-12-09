@@ -1270,7 +1270,7 @@ function renderLib(pid){
  const dots=k=>{const h=Math.min(hechas(k),veces(k));return`<div class="dots">${Array.from({length:veces(k)},(_,i)=>i<h?`<i class="ok">${OK}</i>`:'<i></i>').join('')}</div>`};
  const tagOf=k=>!mine?'':k===nk?`<span class="tag">${hoy?'Mañana':'Hoy'}</span>`:hoy&&hoy.key===k?'<span class="tag lt">Hecho hoy</span>':'';
  $('#libTitle').textContent=P.t;
- $('#libSub').textContent=!mine?P.d:hoy?`Hoy hiciste el Día ${done.length}. Mañana toca ${PLAN[nk].t}.`:`Vas en el Día ${Math.min(day,TOTAL)} de ${TOTAL}. Hoy toca ${PLAN[nk].t}.`;
+ $('#libSub').textContent=mine?'':P.d;$('#libSub').hidden=mine;
  $('#pickBox').hidden=mine;$('#progDrop').hidden=!mine;
  $('#libLbl').textContent=`${P.keys.length} sesiones que se turnan`;
  $('#libList').innerHTML=P.keys.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,phaseOf(day),false))} min</span>${dots(k)}</div>${tagOf(k)}</div></button>`).join('');
@@ -1540,7 +1540,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.16';
+const APPV='2026-12-08.17';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
