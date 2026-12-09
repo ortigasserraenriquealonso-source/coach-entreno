@@ -13,7 +13,8 @@ self.addEventListener('fetch',e=>{
   return;
  }
  if(u.origin!==location.origin)return;
- e.respondWith(fetch(r).then(res=>{
+ /* La página se pide siempre al servidor (sin la copia de 10 minutos que guarda el teléfono), así cada versión nueva se ve al abrir */
+ e.respondWith(fetch(r.mode==='navigate'?new Request(r,{cache:'no-cache'}):r).then(res=>{
   if(res.ok&&r.mode==='navigate'){const cp=res.clone();caches.open(C).then(c=>c.put(SHELL,cp))}
   return res;
  }).catch(async()=>(r.mode==='navigate'&&await caches.match(SHELL))||(await caches.match(r))||Response.error()));
