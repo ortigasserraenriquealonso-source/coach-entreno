@@ -19,13 +19,13 @@
 /* Diseño aprobado en las láminas (08/12/2026): Nunito, pastel por estado, una pantalla a la vez,
    botones grandes, el muñeco chibi muestra cada ejercicio (3 cuadros, ritmo demostrativo, no metrónomo). */
 :root{--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--ink:#2E2A3B;--mute:#685F7A;--cream:#FFF8F1;--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0;--font:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif}
-body[data-t=cielo]{--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0}
-body[data-t=lila]{--c1:#D9CFFF;--c2:#F3EFFF;--acc:#9C86F5}
-body[data-t=durazno]{--c1:#FFC6B0;--c2:#FFF0E9;--acc:#FF7A59}
-body[data-t=menta]{--c1:#B4EAD2;--c2:#EAF8F1;--acc:#3FB98A}
-body[data-t=mante]{--c1:#FFE39A;--c2:#FFF8DE;--acc:#E0A400}
-body[data-t=rosa]{--c1:#FFC9DE;--c2:#FFF1F7;--acc:#F57FAA}
-body[data-t=crema]{--c1:#E9E1D6;--c2:#FFF8F1;--acc:#7C748A}
+[data-t=cielo]{--c1:#BEDFFF;--c2:#EDF5FF;--acc:#4E95E0}
+[data-t=lila]{--c1:#D9CFFF;--c2:#F3EFFF;--acc:#9C86F5}
+[data-t=durazno]{--c1:#FFC6B0;--c2:#FFF0E9;--acc:#FF7A59}
+[data-t=menta]{--c1:#B4EAD2;--c2:#EAF8F1;--acc:#3FB98A}
+[data-t=mante]{--c1:#FFE39A;--c2:#FFF8DE;--acc:#E0A400}
+[data-t=rosa]{--c1:#FFC9DE;--c2:#FFF1F7;--acc:#F57FAA}
+[data-t=crema]{--c1:#E9E1D6;--c2:#FFF8F1;--acc:#7C748A}
 *{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
 /* Franja fina arriba: iOS 26 pinta la barra de la hora con el elemento fijo y opaco del borde de arriba.
@@ -148,8 +148,12 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .tz i{position:absolute;top:34%;left:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.82);display:grid;place-items:center;opacity:0;transform:scale(.9);transition:opacity .25s ease-out,transform .25s ease-out;box-shadow:0 10px 24px -12px rgba(46,42,59,.35);pointer-events:none}
 .tz i svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tz i svg.f{fill:var(--ink);stroke:none}
-.tz .fl i,#str.paused .tz .c i,#str.hint .tz i{opacity:1;transform:none}
-#str.hint .tz i{opacity:.9}
+.tz .fl i,#str.paused .tz .c i,#str.tzh .tz i{opacity:1;transform:none}
+#str.tzh .tz i{opacity:.9}
+/* Entreno: las zonas cubren solo la lámina (abajo quedan los botones y los números); en la pregunta no hay zonas */
+#run.ask #runTz,#run.paused #runTz .l,#run.paused #runTz .r{visibility:hidden}#run.tzh #runTz i{opacity:.9;transform:none}
+/* Ficha: tocar a los lados pasa de ejercicio; el texto queda abajo, sin botones */
+#exTz{bottom:0}#exTz button{flex:1}#exScr.tzh .tz i{opacity:.9;transform:none}#exScr{padding-bottom:calc(var(--sab) + 40px)}
 /* Pantallas a sangre: la mascota llena la pantalla y el fondo toma su color */
 .bleed{background:var(--bg,var(--c2))}
 .bleed>.top{position:absolute;top:max(14px,var(--sat));left:24px;right:24px;z-index:3}
@@ -371,7 +375,7 @@ img{-webkit-user-drag:none}
 .rb.warn i,.ib.warn{background:#FFC9DE}
 /* Gestos: la ficha se desliza a los lados, las pantallas se arrastran desde el borde */
 .scr:not(#run):not(#str){touch-action:pan-y}
-#exScr .stage{touch-action:pan-y}
+#exTz{touch-action:pan-y}
 
 /* Teléfono de costado: iOS no deja que una app web se quede en vertical, así que la página se gira al revés del teléfono
    y Pecoso se ve igual que con el teléfono derecho (como con el bloqueo de rotación). rot() pone data-rot y las medidas. */
@@ -555,7 +559,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
   <div class="stage"><div class="mu" id="exMu"></div></div>
   <h2 id="exName"></h2>
   <p class="sub" id="exInfo"></p>
-  <div class="btns row"><button class="btn s" id="exPrev">Anterior</button><button class="btn p" id="exNext">Siguiente</button></div>
+  <div class="tz" id="exTz"><button class="l" data-z="prev" aria-label="Anterior"><i></i></button><button class="r" data-z="next" aria-label="Siguiente"><i></i></button></div>
 </section>
 
 <!-- Estiramientos: portada -->
@@ -622,7 +626,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
   <div class="vh" id="rLive" aria-live="polite"></div>
   <div class="top"><button class="ib" id="pauseBtn" aria-label="Pausa"></button><div class="prog" id="prog"></div><button class="ib" id="micPill" aria-label="Micrófono"><span class="vh" id="micTxt"></span></button></div>
   <span class="chip c" id="rChip"></span>
-  <div class="stage" id="rStage" aria-hidden="true"><div class="mu" id="rMu"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div></div>
+  <div class="stage" id="rStage"><div class="tz" id="runTz"><button class="l" data-z="prev" aria-label="Volver"><i></i></button><button class="c" data-z="pause" aria-label="Pausa"><i></i></button><button class="r" data-z="next" aria-label="Seguir adelante"><i></i></button></div><div class="mu" id="rMu" aria-hidden="true"><div class="bar"><i id="barI"></i></div><div class="cd" id="rCd"></div></div></div>
   <h2 id="rName"></h2>
   <div id="rInfo"></div>
   <p class="heard" id="rHeard"></p>
@@ -689,13 +693,26 @@ addEventListener('resize',fitAll);
    Cada lista recuerda dónde quedaste al volver a ella. */
 const SCROLL={},RM=matchMedia('(prefers-reduced-motion: reduce)');let NOANIM=false;
 function view(v,t,dir){
- const prev=document.body.dataset.view,pe=document.getElementById(prev);if(pe&&prev!==v)SCROLL[prev]=pe.scrollTop;
+ const oldT=document.body.dataset.t,prev=document.body.dataset.view,pe=document.getElementById(prev);if(pe&&prev!==v)SCROLL[prev]=pe.scrollTop;
  document.body.dataset.view=v;if(t)theme(t);updTop();requestAnimationFrame(fitAll);
  const el=document.getElementById(v);if(!el||prev===v)return;
  if(dir==='back'&&SCROLL[v]!=null)el.scrollTop=SCROLL[v];
- if(NOANIM)return;
- const fade=RM.matches||dir==='fade'||['run','str'].includes(v)||['run','str'].includes(prev);
- try{el.animate(fade?[{opacity:0},{opacity:1}]:[{transform:`translateX(${dir==='back'?-22:28}%)`,opacity:0},{transform:'none',opacity:1}],{duration:fade?200:260,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(_){}
+ if(NOANIM||!pe)return;
+ swap(el,pe,v,prev,dir,oldT);
+}
+function swap(el,pe,v,prev,dir,oldT){
+ if(view._clean)view._clean();
+ const fade=RM.matches||dir==='fade'||['run','str'].includes(v)||['run','str'].includes(prev),back=dir==='back',D=fade?220:340;
+ pe.dataset.t=oldT;pe.style.display='flex';pe.style.pointerEvents='none';
+ let A;
+ try{
+  if(fade){el.style.zIndex=2;pe.style.zIndex=1;A=[el.animate([{opacity:0},{opacity:1}],{duration:D,easing:'ease-out'})]}
+  else if(!back){el.style.zIndex=2;pe.style.zIndex=1;A=[el.animate([{transform:'translateX(100%)',boxShadow:'-12px 0 32px rgba(46,42,59,0)'},{transform:'none',boxShadow:'-12px 0 32px rgba(46,42,59,.12)'}],{duration:D,easing:'cubic-bezier(.2,.8,.2,1)'}),pe.animate([{transform:'none'},{transform:'translateX(-28%)'}],{duration:D,easing:'cubic-bezier(.2,.8,.2,1)'})]}
+  else{el.style.zIndex=1;pe.style.zIndex=2;A=[pe.animate([{transform:'none',boxShadow:'-12px 0 32px rgba(46,42,59,.12)'},{transform:'translateX(100%)',boxShadow:'-12px 0 32px rgba(46,42,59,0)'}],{duration:D,easing:'cubic-bezier(.2,.8,.2,1)'}),el.animate([{transform:'translateX(-28%)'},{transform:'none'}],{duration:D,easing:'cubic-bezier(.2,.8,.2,1)'})]}
+ }catch(_){A=[]}
+ const clean=view._clean=()=>{if(view._clean!==clean)return;view._clean=null;A.forEach(a=>{try{a.cancel()}catch(_){}});
+  pe.style.display=pe.style.pointerEvents=pe.style.zIndex='';el.style.zIndex='';delete pe.dataset.t};
+ if(A[0])A[0].finished.then(clean,clean);else clean();
 }
 /* iOS solo pinta el estado presionado (:active) si la página escucha los toques */
 document.addEventListener('touchstart',()=>{},{passive:true});
@@ -824,10 +841,13 @@ addEventListener('resize',()=>{if($('#run.done'))encuadreFin()});
 function mu(el,key){
  if(!el||el._key===key)return;
  el._key=key;clearTimeout(el._t);el.dataset.k=key.split('/')[0];
- const old=el.querySelector('.st');if(old)old.remove();
+ /* La lámina anterior se queda hasta que la nueva ya se puede pintar: así nunca hay un cuadro en blanco entre una y otra */
+ const prev=[...el.querySelectorAll('.st')];
  const st=document.createElement('div');st.className='st';
  const imgs=srcsOf(key).map(s=>{const m=new Image();m.src=s;m.alt='';m.decoding='async';st.appendChild(m);return m});
  imgs[0].classList.add('on');el.prepend(st);paintBg(el,key,imgs[0]);
+ if(prev.length){let gone=false;const drop=()=>{if(gone)return;gone=true;prev.forEach(o=>o.remove())};
+  (imgs[0].decode?imgs[0].decode():Promise.resolve()).then(drop,drop);setTimeout(drop,700)}
  el.classList.toggle('idle',imgs.length===1);el.classList.remove('boing');
  if(imgs.length===1)return;
  const show=j=>{imgs.forEach((m,q)=>m.classList.toggle('on',q===j));el.classList.remove('boing');void el.offsetWidth;el.classList.add('boing')};
@@ -1226,7 +1246,7 @@ const isFull=k=>{const a=run.q[k],b=run.q[k-1];return!b||b.ex.n!==a.ex.n&&!(a.pa
 let goKey=null,goLoose=false;
 function startSession(key,resume){
  unlockAudio();
- $('#rHeard').textContent='';lastP='';
+ $('#rHeard').textContent='';lastP='';tzHint($('#run'),'pecoso.tzr');
  const loose=resume?resume.prog==='suelta':(goLoose||LOOSE.includes(key));
  const today=new Date(),day=loose?0:nextDay(),p=loose?LP:phaseOf(day),low=loose?false:lowSleep;
  const sess=resume||{id:ymd(today)+'-'+key+'-'+pad(today.getHours())+pad(today.getMinutes()),date:ymd(today),key,day,prog:loose?'suelta':(S.prog||'reco'),t0:Date.now(),t1:0,low,sets:[],k:0};
@@ -1424,7 +1444,7 @@ let lastP='';
 function render(){
  const r=$('#run'),st=cur();if(!st)return;
  const p=run.paused?'paused':run.phase;
- r.className='scr bleed '+p;theme(PLAN[run.sess.key].theme||TH[p]||'cielo');
+ r.className='scr bleed '+p+(r.classList.contains('tzh')?' tzh':'');theme(PLAN[run.sess.key].theme||TH[p]||'cielo');
  if(p==='done')return;
  if(p!=='ask')askMore=false;
  const nEx=PLAN[run.sess.key].ex.length,ei=run.phase==='warm'?-1:st.ei;
@@ -1637,7 +1657,7 @@ const sRem=()=>str.dur-sEl();
 const soft=up=>{tone(up?523:659,0,.5,'sine',.16);tone(up?659:523,.22,.8,'sine',.12)};
 function strPhase(ph,dur){Object.assign(str,{ph,t0:now(),dur,paused:false,next:ph==='hold'?14:1e9});strRender()}
 function strStart(key){if(typeof key==='string')selectStretch(key);unlockAudio();Object.assign(str,{on:true,i:0,side:0,cue:0});keepAwake();preload(str.list.map(x=>x.key));$('#str').classList.remove('done');view('str','menta');strPrep();
- const h=+(localStorage.getItem('pecoso.tz')||0);if(h<2){localStorage.setItem('pecoso.tz',h+1);$('#str').classList.add('hint');setTimeout(()=>$('#str').classList.remove('hint'),2600)}}
+ tzHint($('#str'),'pecoso.tz')}
 function strPrep(){const x=str.list[str.i];$('#strMu')._key=null;strPhase('prep',str.side?7:Math.max(9,Math.ceil(x.t.length/13)));SND.paso();say(str.side?'Cambia de lado. Entra despacio.':`${x.n}. ${x.t}`)}
 function strGo(i){if(!str.on)return;str.side=0;if(i>=str.list.length){strDone();return}str.i=Math.max(0,i);strPrep()}
 function strAdvance(){
@@ -1650,7 +1670,7 @@ function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
  $('#str').classList.add('done');mu($('#strMu'),G.mat);$('#strMu').classList.remove('flip');
  $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
- $('#strTxt').textContent='Levántate despacio';$('#strPause').hidden=true;$('#str').classList.remove('paused','hint');
+ $('#strTxt').textContent='Levántate despacio';$('#strPause').hidden=true;$('#str').classList.remove('paused','tzh');
  $('#strProg').innerHTML=str.list.map(()=>'<i class="on"></i>').join('');
  [523,659,784].forEach((f,i)=>tone(f,i*.25,.9,'sine',.14));
  SND.final();say('Listo. Levántate despacio, de costado, y toma agua.');
@@ -1876,7 +1896,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.3';
+const APPV='2026-12-09.4';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1943,17 +1963,26 @@ $('#progDrop').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classL
  b.classList.remove('warn');b.textContent='Dejar este programa';S.prog='';saveSettings();renderProgs();view('progs',THV.progs)});
 $('#looseGo').addEventListener('click',()=>{unlockAudio();goKey=libK;goLoose=true;lowSleep=false;if(!S.micAsked&&micPossible()){mu($('#micMu'),G.escucha);view('mic','mante');return}startSession(goKey)});
 $('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;renderPlan(b.dataset.k);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
-$('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila')});
-$('#exPrev').addEventListener('click',()=>renderEx(libI-1));
-$('#exNext').addEventListener('click',()=>renderEx(libI+1));
+$('#planList').addEventListener('click',e=>{const r=e.target.closest('[data-x]');if(!r)return;renderEx(+r.dataset.x);view('exScr','lila');tzHint($('#exScr'),'pecoso.tzx')});
 $('#estGo').addEventListener('click',()=>strStart());
 $('#strNext').addEventListener('click',()=>{if(str.ph==='done')goHome()});
 /* Zonas de toque: el ícono del lado tocado aparece y se desvanece, para que se note qué pasó */
 const TZ={prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
  pause:'<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>',play:'<svg class="f" viewBox="0 0 24 24"><path d="M8 4.8l11 7.2-11 7.2z"/></svg>'};
 $('#strTz .l i').innerHTML=TZ.prev;$('#strTz .r i').innerHTML=TZ.next;$('#strTz .c i').innerHTML=TZ.play;
+function flash(b,svg){const i=b.querySelector('i');if(svg)i.innerHTML=svg;b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350)}
+/* La primera y la segunda vez, los tres círculos aparecen un momento para enseñar dónde tocar */
+function tzHint(scr,key){const h=+(localStorage.getItem(key)||0);if(h>=2)return;localStorage.setItem(key,h+1);scr.classList.add('tzh');clearTimeout(scr._h);scr._h=setTimeout(()=>scr.classList.remove('tzh'),2600)}
+$('#runTz .l i').innerHTML=TZ.prev;$('#runTz .r i').innerHTML=TZ.next;$('#runTz .c i').innerHTML=TZ.pause;
+$('#runTz').addEventListener('click',e=>{
+ const b=e.target.closest('[data-z]');if(!b||!run.active)return;const z=b.dataset.z;$('#run').classList.remove('tzh');
+ if(z==='pause'){if(run.paused){resume();flash(b,TZ.play)}else{pause();flash(b,TZ.pause)}return}
+ if(z==='next'?primary():back())flash(b);
+});
+$('#exTz .l i').innerHTML=TZ.prev;$('#exTz .r i').innerHTML=TZ.next;
+$('#exTz').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;$('#exScr').classList.remove('tzh');renderEx(libI+(b.dataset.z==='next'?1:-1));flash(b)});
 $('#strTz').addEventListener('click',e=>{
- const b=e.target.closest('[data-z]');if(!b||!str.on)return;const z=b.dataset.z;$('#str').classList.remove('hint');
+ const b=e.target.closest('[data-z]');if(!b||!str.on)return;const z=b.dataset.z;$('#str').classList.remove('tzh');
  if(z==='pause'){const p=!str.paused;strPause(p);if(!p){const i=b.querySelector('i');i.innerHTML=TZ.play;b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350)}return}
  if(str.paused)strPause(false);strGo(str.i+(z==='next'?1:-1));
  b.classList.add('fl');clearTimeout(b._f);b._f=setTimeout(()=>b.classList.remove('fl'),350);
@@ -1984,14 +2013,31 @@ $('#micYes').addEventListener('click',()=>{S.mic=true;S.micAsked=true;saveSettin
 $('#micNo').addEventListener('click',()=>{S.mic=false;S.micAsked=true;saveSettings();$('#sMic').checked=false;startSession(goKey||sel)});
 $('#resumeBtn').addEventListener('click',()=>{const last=[...S.sessions].sort((a,b)=>b.t0-a.t0)[0];if(last)startSession(last.key,last)});
 function primary(){
- if(!run.active||run.paused)return;
+ if(!run.active||run.paused)return false;
  const p=run.phase;
  if(p==='work')endWork();
  else if(p==='rest')skipRest();
  else if(p==='ready'){run.onEnd=null;say('Vamos.');startWork()}
  else if(p==='warm'){run.onEnd=null;warmStep(run.warm+1)}
+ else return false;
+ return true;
 }
-$('#rStage').addEventListener('click',primary);
+/* Tocar a la izquierda vuelve: el paso anterior del calentamiento, la serie desde el inicio o el ejercicio anterior; en el descanso, corrige lo anotado */
+function back(){
+ if(!run.active||run.paused)return false;
+ const p=run.phase;
+ if(p==='warm'){run.cues=[];run.onEnd=null;warmStep(Math.max(0,run.warm-1));return true}
+ if(p==='work'||p==='hold'||p==='switch'){run.cues=[];run.onEnd=null;SND.paso();say('Otra vez. '+stepText(cur(),true));toReady();return true}
+ if(p==='ready'){
+  const st=cur();let k=run.k;
+  if(st.i>0)while(k>0&&run.q[k-1].ei===st.ei)k--;
+  else{if(k===0)return false;const pe=run.q[k-1].ei;k--;while(k>0&&run.q[k-1].ei===pe)k--}
+  run.cues=[];run.onEnd=null;run.k=k;run.sess.k=k;saveSession(run.sess);SND.paso();say('Volvemos. '+stepText(cur(),true));toReady();return true;
+ }
+ if(p==='rest'&&$('#rChip').classList.contains('tap')){$('#rChip').click();return true}
+ return false;
+}
+
 $('#rInfo').addEventListener('click',e=>{
  const n=e.target.closest('[data-n]');if(n&&run.phase==='ask'){run.askVal=+n.dataset.n;record(run.askVal,false);return}
  const a=e.target.closest('[data-a]');if(!a||run.phase!=='ask')return;
@@ -2072,7 +2118,7 @@ document.querySelectorAll('.scr:not(#run):not(#str):not(#home)').forEach(scr=>{
 });
 
 /* Ficha del ejercicio: deslizar a los lados pasa al anterior o al siguiente, como en Fotos */
-drag($('#exScr .stage'),'x',{
+drag($('#exTz'),'x',{
  start:e=>!(EDGE&&e.clientX<24),
  move:dx=>{const m=$('#exMu');m.style.transition='none';m.style.transform=`translateX(${dx}px)`;m.style.opacity=1-Math.min(.5,Math.abs(dx)/innerWidth)},
  end:(d,v,c)=>{
