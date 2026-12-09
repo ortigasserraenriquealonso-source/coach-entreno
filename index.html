@@ -689,7 +689,7 @@ addEventListener('resize',updTop);addEventListener('load',updTop);addEventListen
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',gala:'g/gala',relax:'g/pareja',sol:'g/sol'};
+const G={saluda:'g/1',duerme:'g/2b',escucha:'g/3b',descansa:'g/4b',celebra:'g/5',jugo:'g/7b',podio:'g/podio',gala:'g/gala',relax:'g/pareja',sol:'g/solb',mat:'g/mat'};
 /* IV: versión de las imágenes. Súbela cuando cambien, para que el iPhone no siga mostrando las viejas. */
 const IV='?v=2';
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp${IV}`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp${IV}`);
@@ -813,7 +813,7 @@ const LP={k:2,t:'Sesión',rir:'Deja 2 repeticiones en reserva.'};
 /* Programas: uno se elige y marca el día a día. Para sumar otro (pilates, yoga, gimnasio), se agrega aquí. */
 const PROGS={reco:{t:'Ganar músculo',s:'Cuerpo completo · 21 días',d:'Todo el cuerpo, en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
 const WEEK={1:'A',2:'PA',4:'B',5:'PB',6:'C'};
-const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4'];
+const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4b'];
 const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Círculos de brazos',35,'Círculos de brazos'],['Diez dislocaciones de hombro con la liga',50,'10 dislocaciones con liga'],['Diez retracciones de escápulas, colgado de la barra',50,'10 retracciones colgado'],['Quince sentadillas sin peso',45,'15 sentadillas sin peso'],['Toma agua y prepara el primer ejercicio',60,'Toma agua y prepárate']];
 
 /* ---------- Estado guardado ---------- */
@@ -1343,7 +1343,7 @@ function strAdvance(){
 }
 function strDone(){
  Object.assign(str,{on:false,ph:'done',paused:false});releaseAwake();
- $('#str').classList.add('done');mu($('#strMu'),G.descansa);$('#strMu').classList.remove('flip');
+ $('#str').classList.add('done');mu($('#strMu'),G.mat);$('#strMu').classList.remove('flip');
  $('#strChip').innerHTML=`${I.leafc} Terminaste`;$('#strName').textContent='¡Listo!';
  $('#strTxt').textContent='Levántate despacio';$('#strNext').textContent='Listo';$('#strPause').hidden=true;
  $('#strProg').innerHTML=STRETCH.map(()=>'<i class="on"></i>').join('');
@@ -1491,7 +1491,7 @@ $('#pSave').addEventListener('click',()=>{
 });
 $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;$('#cuerpo').scrollTop=0});
 // La lámina se baja y se decodifica al abrir la app, no al entrar a Progreso
-{const h=$('#bHero');h.decoding='sync';h.src='cuadros/cuerpo-cinta.webp'+IV;h.decode&&h.decode().catch(()=>{})}
+{const h=$('#bHero');h.decoding='sync';h.src='cuadros/cuerpo-cinta-b.webp'+IV;h.decode&&h.decode().catch(()=>{})}
 /* La lámina de «Estiramientos» se baja desde el inicio: al abrirla ya está lista y el color de arriba sale al instante */
 const PRE=[];for(const x of srcsOf('st/nino')){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}
 /* Las miniaturas de Entrenos y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
@@ -1558,7 +1558,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.21';
+const APPV='2026-12-08.22';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
