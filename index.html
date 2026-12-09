@@ -210,6 +210,13 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 .wk .tt div{flex:1}
 .wk b{display:block;font-size:21px;font-weight:900}
 .wk .tt div span{display:block;font-size:15px;font-weight:700;color:var(--mute)}
+.dots{display:flex;gap:6px;margin-top:9px}
+.dots i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(46,42,59,.2);display:grid;place-items:center}
+.dots i.ok{background:var(--ink);border-color:var(--ink)}
+.dots svg{width:12px;height:12px}
+.wk .th{position:relative}.tag.ov{position:absolute;top:10px;left:10px;box-shadow:0 6px 14px -6px rgba(46,42,59,.5)}
+.tag.lt{background:rgba(46,42,59,.1);color:var(--ink)}
+#secList{display:flex;flex-direction:column;flex:none}
 .tag{flex:none;font-size:13px;font-weight:900;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--cream)}
 .exg{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:18px;flex:none}
 .exg button{display:flex;flex-direction:column;gap:8px;text-align:left}
@@ -463,10 +470,7 @@ button.hint{text-decoration:underline;text-underline-offset:4px;text-decoration-
 <section id="progs" class="scr lst">
   <div class="top"><button class="ib back" aria-label="Volver"></button><span class="sp"></span></div>
   <h2 class="ttl">Entrenos</h2>
-  <span class="lbl">Programas</span>
-  <div class="gal" id="progList"></div>
-  <span class="lbl">Rutinas sueltas</span>
-  <div class="gal" id="looseList"></div>
+  <div id="secList"></div>
   <div style="height:24px;flex:none"></div>
 </section>
 
@@ -788,9 +792,11 @@ Object.assign(PLAN,{
   {n:'Elevación de talones a una pierna',s:3,r:[15,20],d:45}]}
 });
 const LOOSE=['core','brazos','piernas'];
+/* Secciones de Entrenos: p = programa, l = rutina suelta. Una sección sin nada no se muestra. */
+const SECS=[{t:'Musculación',it:[{p:'reco'},{l:'core'},{l:'brazos'},{l:'piernas'}]},{t:'Estiramientos',it:[{l:'est'}]}];
 const LP={k:2,t:'Rutina suelta',rir:'Deja 2 repeticiones en reserva.'};
 /* Programas: uno se elige y marca el día a día. Para sumar otro (pilates, yoga, gimnasio), se agrega aquí. */
-const PROGS={reco:{t:'Recomposición en casa',s:'21 días · aros, liga y barra',d:'Para ganar músculo y bajar grasa en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
+const PROGS={reco:{t:'Recomposición en casa',s:'Programa de 21 días',d:'Para ganar músculo y bajar grasa en casa. Cada vez la meta sube un poco.',keys:['A','PA','B','PB','C']}};
 const WEEK={1:'A',2:'PA',4:'B',5:'PB',6:'C'};
 const WK=['ex/marcha','ex/calentamiento','ex/dislocaciones','ex/retracciones','ex/sentadilla','g/4'];
 const WARM=[['Calentamiento. Marcha en el sitio',60,'Marcha en el sitio'],['Círculos de brazos',35,'Círculos de brazos'],['Diez dislocaciones de hombro con la liga',50,'10 dislocaciones con liga'],['Diez retracciones de escápulas, colgado de la barra',50,'10 retracciones colgado'],['Quince sentadillas sin peso',45,'15 sentadillas sin peso'],['Toma agua y prepara el primer ejercicio',60,'Toma agua y prepárate']];
@@ -1243,19 +1249,29 @@ const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):
 let libK='A',libI=0;
 const thumb=n=>{const k=exKey(n);return k.startsWith('g/')?`cuadros/guia-${k.slice(2)}.webp${IV}`:`cuadros/${k.slice(3)}-3.webp${IV}`};
 let libP='reco',planLoose=false;
-const wkCard=(attr,ims,t,sub,tag)=>`<button class="wk" ${attr}><div class="th">${ims.map(x=>`<img src="${x}" alt="">`).join('')}</div><div class="tt"><div><b>${esc(t)}</b><span>${esc(sub)}</span></div>${tag?`<span class="tag">${tag}</span>`:''}</div></button>`;
+const wkCard=(attr,ims,t,sub,tag)=>`<button class="wk" ${attr}><div class="th">${ims.map(x=>`<img src="${x}" alt="">`).join('')}${tag?`<span class="tag ov">${tag}</span>`:''}</div><div class="tt"><div><b>${esc(t)}</b><span>${esc(sub)}</span></div></div></button>`;
 const STH=['respira','gato-vaca','mariposa'].map(x=>`cuadros/st-${x}-3.webp${IV}`);
+function itemCard(x){
+ if(x.p){const P=PROGS[x.p];return wkCard(`data-p="${x.p}"`,P.keys.slice(0,3).map(k=>thumb(PLAN[k].ex[0].n)),P.t,P.s,S.prog===x.p?'El tuyo':'')}
+ if(x.l==='est')return wkCard('data-l="est"',STH,'Estiramientos',`Relajantes · ${STRETCH.length} posturas · 17 min`);
+ const k=x.l;return wkCard(`data-l="${k}"`,PLAN[k].ex.slice(0,3).map(e=>thumb(e.n)),PLAN[k].t,`${capi(PLAN[k].s)} · ${estMin(buildQueue(k,LP,false))} min`);
+}
 function renderProgs(){
- $('#progList').innerHTML=Object.entries(PROGS).map(([id,P])=>wkCard(`data-p="${id}"`,P.keys.slice(0,3).map(k=>thumb(PLAN[k].ex[0].n)),P.t,P.s,S.prog===id?'El tuyo':'')).join('');
- $('#looseList').innerHTML=wkCard('data-l="est"',STH,'Estiramientos',`Relajantes · ${STRETCH.length} posturas · 17 min`)+LOOSE.map(k=>wkCard(`data-l="${k}"`,PLAN[k].ex.slice(0,3).map(e=>thumb(e.n)),PLAN[k].t,`${capi(PLAN[k].s)} · ${estMin(buildQueue(k,LP,false))} min`)).join('');
+ $('#secList').innerHTML=SECS.filter(c=>c.it.length).map(c=>`<span class="lbl">${esc(c.t)}</span><div class="gal">${c.it.map(itemCard).join('')}</div>`).join('');
 }
 function renderLib(pid){
  libP=pid||S.prog||'reco';const P=PROGS[libP],mine=S.prog===libP;
- const day=nextDay();
- $('#libTitle').textContent=P.t;$('#libSub').textContent=mine?`Es tu programa. Vas en el Día ${Math.min(day,TOTAL)} de ${TOTAL}.`:P.d;
+ const done=doneDays(),day=done.length+1,nk=keyOfDay(day),today=ymd(new Date());
+ const hoy=mine?done.filter(s=>s.date===today&&!s.manual).pop():null;
+ const hechas=k=>done.slice(0,TOTAL).filter(s=>s.key===k).length,veces=k=>DAYS.filter(x=>x===k).length;
+ const OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+ const dots=k=>{const h=Math.min(hechas(k),veces(k));return`<div class="dots">${Array.from({length:veces(k)},(_,i)=>i<h?`<i class="ok">${OK}</i>`:'<i></i>').join('')}</div>`};
+ const tagOf=k=>!mine?'':k===nk?`<span class="tag">${hoy?'Mañana':'Hoy'}</span>`:hoy&&hoy.key===k?'<span class="tag lt">Hecho hoy</span>':'';
+ $('#libTitle').textContent=P.t;
+ $('#libSub').textContent=!mine?P.d:hoy?`Hoy hiciste el Día ${done.length}. Mañana toca ${PLAN[nk].t}.`:`Vas en el Día ${Math.min(day,TOTAL)} de ${TOTAL}. Hoy toca ${PLAN[nk].t}.`;
  $('#pickBox').hidden=mine;$('#progDrop').hidden=!mine;
  $('#libLbl').textContent=`${P.keys.length} sesiones que se turnan`;
- $('#libList').innerHTML=P.keys.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,phaseOf(day),false))} min</span></div>${mine&&k===sel?'<span class="tag">Hoy</span>':''}</div></button>`).join('');
+ $('#libList').innerHTML=P.keys.map(k=>`<button class="wk" data-k="${k}"><div class="th">${PLAN[k].ex.slice(0,3).map(e=>`<img src="${thumb(e.n)}" alt="">`).join('')}</div><div class="tt"><div><b>${PLAN[k].t}</b><span>${PLAN[k].ex.length} ejercicios · ${estMin(buildQueue(k,phaseOf(day),false))} min</span>${dots(k)}</div>${tagOf(k)}</div></button>`).join('');
 }
 function renderPlan(k,loose){
  libK=k;planLoose=!!loose;const xs=partsOf(k),today=!loose&&!!S.prog&&k===sel,p=phaseOf(nextDay()),q=today?buildQueue(k,p,false):null;
@@ -1522,7 +1538,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.14';
+const APPV='2026-12-08.15';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -1580,8 +1596,7 @@ const THV={progs:'cielo',more:'cielo',lib:'cielo',planScr:'cielo',days:'durazno'
 $('#moreBtn').addEventListener('click',()=>{renderHome();view('more',THV.more);$('#more').scrollTop=0});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;if(v==='days')renderHist();if(v==='lib')renderLib();if(v==='progs')renderProgs();if(v==='cuerpo')renderBody();if(v==='copia')renderCopy();if(v==='estira'){mu($('#estMu'),'st/nino');$('#estira .ib.up').dataset.to=document.body.dataset.view==='progs'?'progs':'more'}view(v,THV[v]);$('#'+v).scrollTop=0}));
 document.querySelectorAll('.ib.up').forEach(b=>b.addEventListener('click',()=>{const to=b.dataset.to||'more';if(to==='planScr')renderPlan(libK,planLoose);if(to==='progs')renderProgs();view(to,THV[to])}));
-$('#progList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;renderLib(b.dataset.p);view('lib',THV.lib);$('#lib').scrollTop=0});
-$('#looseList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;
+$('#secList').addEventListener('click',e=>{const bp=e.target.closest('[data-p]');if(bp){renderLib(bp.dataset.p);view('lib',THV.lib);$('#lib').scrollTop=0;return}const b=e.target.closest('[data-l]');if(!b)return;const k=b.dataset.l;
  if(k==='est'){mu($('#estMu'),'st/nino');$('#estira .ib.up').dataset.to='progs';view('estira',THV.estira);return}
  renderPlan(k,true);view('planScr',THV.planScr);$('#planScr').scrollTop=0});
 $('#progPick').addEventListener('click',()=>{S.prog=libP;saveSettings();goHome()});
