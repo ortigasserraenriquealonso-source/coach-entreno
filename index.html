@@ -689,7 +689,7 @@ addEventListener('resize',updTop);addEventListener('load',updTop);addEventListen
 const SLUGS=[[/pike/i,'pike'],[/fondos/i,'fondos'],[/flexiones/i,'flexiones'],[/remo/i,'remo'],[/tr[ií]ceps/i,'triceps'],[/laterales/i,'laterales-liga'],[/aperturas/i,'aperturas-liga'],[/dominadas/i,'dominadas'],[/face pull/i,'face-pull'],[/curl femoral/i,'curl-femoral'],[/curl/i,'curl-biceps'],[/b[uú]lgara/i,'bulgara'],[/sissy/i,'sissy'],[/sentadilla a una pierna/i,'sentadilla-1p'],[/hip thrust/i,'hip-thrust'],[/talones/i,'talones'],[/hollow/i,'hollow'],[/peso muerto/i,'peso-muerto'],[/zancada/i,'zancada'],[/puente/i,'puente'],[/rodillas/i,'rodillas-colgado'],[/plancha/i,'plancha-lateral']];
 const slugOf=n=>{for(const [re,s] of SLUGS)if(re.test(n))return s;return null};
 const exKey=n=>{const s=slugOf(n);return s?'ex/'+s:'g/1'};
-const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/relax',sol:'g/sol'};
+const G={saluda:'g/1',duerme:'g/2',escucha:'g/3',descansa:'g/4',celebra:'g/5',jugo:'g/7',podio:'g/podio',relax:'g/pareja',sol:'g/sol'};
 /* IV: versión de las imágenes. Súbela cuando cambien, para que el iPhone no siga mostrando las viejas. */
 const IV='?v=2';
 const srcsOf=key=>key.startsWith('g/')?[`cuadros/guia-${key.slice(2)}.webp${IV}`]:[1,2,3].map(i=>`cuadros/${key.startsWith('st/')?'st-':''}${key.slice(3)}-${i}.webp${IV}`);
@@ -1557,7 +1557,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-08.19';
+const APPV='2026-12-08.20';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
