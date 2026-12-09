@@ -466,7 +466,7 @@ html[data-rot] #tb{display:none}html[data-rot] .scr{top:0}
     </div>
     <label class="f">Tu meta<select id="pMeta"><option value="grasa">Perder grasa</option><option value="musculo">Ganar músculo</option></select></label>
     <div class="duo2">
-      <label class="f" id="pGrasaL">Grasa, kg<select id="pGrasa" data-r="1,40,1,8"></select></label>
+      <label class="f" id="pGrasaL">Quieres pesar<select id="pPeso"></select></label>
       <label class="f" id="pMuscL">Músculo, kg<select id="pMusc" data-r=".5,10,.5,3"></select></label>
       <label class="f">Por semana<select id="pRitmo"></select></label>
     </div>
@@ -1452,7 +1452,7 @@ function finish(manual,conf){
   <div class="stage"><div class="mu" id="dMu"></div></div>
   <div class="fin">
    <h2>${fin?`¡${TOT()} días!`:'¡Terminaste!'}</h2>
-   <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${s.sets.length}</div><span>${s.sets.length===1?'serie':'series'}</span></div></div>
+   <div class="stats"><div><div class="num">${min}<small>min</small></div><span>de entreno</span></div><div><div class="num">${nSets(s)}</div><span>${nSets(s)===1?'serie':'series'}</span></div></div>
    <div class="btns row"><button class="btn s" id="histBtn">Historial</button><button class="btn p" id="backBtn">Listo</button></div>
   </div>`;
  mu($('#dMu'),['P1','P2','P3'].includes(s.key)?G.masaje:fin?G.gala:G.podio);requestAnimationFrame(()=>{fitAll();encuadreFin()});
@@ -1798,7 +1798,7 @@ function renderHist(openId){
    const tag=s.manual||u==='s'?'':d==null?'<u class="t-new">nueva</u>':d>0?`<u class="t-up">+${d}</u>`:d===0?'<u class="t-eq">igual</u>':`<u class="t-eq">−${-d}</u>`;
    return`<div><span>${esc(shortName(nm))}</span><em>${esc(serie([...n],[...a],u))}</em>${tag}</div>`}).join('');
   const dt=parseYmd(s.date);
-  const meta=[DIAS[dt.getDay()].slice(0,3)+' '+dmy(s.date).slice(0,5),s.manual?'anotado a mano':s.t1?Math.round((s.t1-s.t0)/60000)+' min':'sin terminar',s.manual?'':s.sets.length+(s.sets.length===1?' serie':' series')].filter(Boolean).join(' · ');
+  const meta=[DIAS[dt.getDay()].slice(0,3)+' '+dmy(s.date).slice(0,5),s.manual?'anotado a mano':s.t1?Math.round((s.t1-s.t0)/60000)+' min':'sin terminar',s.manual?'':nSets(s)+(nSets(s)===1?' serie':' series')].filter(Boolean).join(' · ');
   return`<details class="day"${(openId?s.id===openId:s===latest)?' open':''}><summary><b>${d?'Día '+d:'Sesión'} · ${esc(PLAN[s.key]?PLAN[s.key].t:s.key)}</b><span>${esc(meta)}</span></summary>${rows?`<div class="rows">${rows}</div>`:''}<button class="del" data-del="${esc(s.id)}">Borrar este día</button></details>`;
  }).join('');
  $('#autoNote').hidden=!done.some(s=>s.sets.some(x=>x.auto));
@@ -1856,6 +1856,16 @@ function setSel(sel,v){ // la opción más cercana; sin dato, «Elige» o «Sin 
  sel.value=best;
 }
 const formP=()=>({sexo:$('#pSexo').value,edad:readNum($('#pEdad')),act:+$('#pAct').value});
+function fillPeso(pref){ // «Quieres pesar»: desde medio kilo menos que hoy hasta el peso sano más bajo para tu altura (IMC 18,5)
+ const s=$('#pPeso'),kg=readNum($('#pKg')),alt=readNum($('#pAlt'));pref=pref||+s.value||0;
+ if(!(kg&&alt)){s.innerHTML='<option value="" hidden>Pon tu peso</option>';s.value='';return}
+ const lo=Math.ceil(18.5*Math.pow(alt/100,2)*2)/2,hi=Math.round(kg*2)/2-.5;let o='';
+ for(let v=hi;v>=lo-1e-9;v-=.5)o+=`<option value="${v}">${num(v)} kg</option>`;
+ if(!o){s.innerHTML='<option value="" hidden>Ya estás en tu peso</option>';s.value='';return}
+ s.innerHTML='<option value="" hidden>Elige</option>'+o;
+ const want=pref&&pref<kg?pref:0;s.value=want?String([...s.options].map(x=>+x.value).filter(Boolean).reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a)):'';
+}
+const lossGoal=()=>{const kg=readNum($('#pKg')),t=readNum($('#pPeso'));return kg&&t&&t<kg?Math.round((kg-t)*10)/10:0};
 function fillRitmo(pref){ // las opciones llegan hasta el ritmo sano: lo que se elige es lo que se cumple
  const s=$('#pRitmo'),mu=$('#pMeta').value==='musculo',kg=readNum($('#pKg')),alt=readNum($('#pAlt')),P=formP();
  pref=pref||+s.value||0;
@@ -1867,7 +1877,7 @@ function fillRitmo(pref){ // las opciones llegan hasta el ritmo sano: lo que se 
  const want=pref||(mu?vs[vs.length-1]:.5);s.value=String([...vs].reverse().find(v=>v<=want+1e-9)||vs[0]);timeTxt();
 }
 function timeTxt(){
- const mu=$('#pMeta').value==='musculo',goal=readNum(mu?$('#pMusc'):$('#pGrasa')),r=+$('#pRitmo').value,o=$('#pTime');
+ const mu=$('#pMeta').value==='musculo',goal=mu?readNum($('#pMusc')):lossGoal(),r=+$('#pRitmo').value,o=$('#pTime');
  if(!r&&!mu&&$('#pRitmo').options.length&&$('#pRitmo').options[0].text==='No conviene bajar'){o.textContent='Con tu peso no conviene bajar más.';return}
  if(!goal||!r){o.textContent='';return}
  const sem=Math.ceil(goal/r-1e-9),end=new Date();end.setDate(end.getDate()+sem*7);
@@ -1881,27 +1891,27 @@ function bodyNow(){
 function fillForm(){
  const P=S.perfil||{sexo:'h',edad:'',act:1.375},M=S.meta||{tipo:'grasa',grasa:'',musc:''},k=lastOf('kg'),c=lastOf('cm');
  $('#pSexo').value=P.sexo;setSel($('#pEdad'),P.edad);setSel($('#pAlt'),S.alt);setSel($('#pKg'),k&&k.kg);setSel($('#pCm'),c&&c.cm);
- $('#pAct').value=String(P.act);$('#pMeta').value=M.tipo==='las2'?'grasa':M.tipo;setSel($('#pGrasa'),M.grasa);setSel($('#pMusc'),M.musc);
+ $('#pAct').value=String(P.act);$('#pMeta').value=M.tipo==='las2'?'grasa':M.tipo;fillPeso(M.peso||(M.grasa&&M.kg0?M.kg0-M.grasa:0));setSel($('#pMusc'),M.musc);
  metaFields();fillRitmo(M.ritmo||(M.sem&&(M.grasa||M.musc)/M.sem)||0);$('#pOut').textContent='';
 }
 function metaFields(){const t=$('#pMeta').value;$('#pGrasaL').hidden=t==='musculo';$('#pMuscL').hidden=t==='grasa'}
-$('#bForm').addEventListener('change',e=>{const id=e.target.id;if(id==='pGrasa'||id==='pMusc'||id==='pRitmo')return timeTxt();if(id==='pCm')return;if(id==='pMeta')metaFields();fillRitmo()});
+$('#bForm').addEventListener('change',e=>{const id=e.target.id;if(id==='pPeso'||id==='pMusc'||id==='pRitmo')return timeTxt();if(id==='pCm')return;if(id==='pMeta')metaFields();if(id==='pKg'||id==='pAlt')fillPeso();fillRitmo()});
 function addMeasure(kg,cm){
  const d=ymd(new Date());S.body=S.body||[];const o=S.body.find(x=>x.d===d&&!x.del);
  if(o){if(kg)o.kg=kg;if(cm)o.cm=cm}else S.body.push({id:d+'-'+Date.now().toString(36),d,kg,cm});
 }
 $('#pSave').addEventListener('click',()=>{
  const edad=readNum($('#pEdad')),alt=readNum($('#pAlt')),kg=readNum($('#pKg')),cm=readNum($('#pCm')),tipo=$('#pMeta').value;
- const grasa=tipo==='musculo'?0:readNum($('#pGrasa')),musc=tipo==='grasa'?0:readNum($('#pMusc')),o=$('#pOut');
+ const grasa=tipo==='musculo'?0:lossGoal(),musc=tipo==='grasa'?0:readNum($('#pMusc')),o=$('#pOut');
  if(!(edad>=12&&edad<=100))return o.textContent='Falta tu edad.';
  if(!(alt>=120&&alt<=230))return o.textContent='Falta tu altura en cm.';
  if(!(kg>=30&&kg<=300))return o.textContent='Falta tu peso en kg.';
- if(tipo!=='musculo'&&!grasa)return o.textContent='¿Cuántos kg de grasa quieres perder?';
+ if(tipo!=='musculo'&&!grasa)return o.textContent=$('#pPeso').options.length>1?'¿Cuánto quieres pesar?':'Con tu peso no conviene bajar más.';
  if(tipo!=='grasa'&&!musc)return o.textContent='¿Cuántos kg de músculo quieres ganar?';
  const ritmo=+$('#pRitmo').value;if(!ritmo)return o.textContent=tipo==='musculo'?'Elige cuánto por semana.':'Con tu peso no conviene bajar más.';
  S.alt=alt;S.perfil={sexo:$('#pSexo').value,edad,act:+$('#pAct').value};addMeasure(kg,cm);
  const P=S.perfil,cp=comp(kg,cm||(lastOf('cm')||{}).cm,P);
- const M={tipo,grasa,musc,ritmo,sem:Math.ceil((grasa||musc)/ritmo-1e-9),desde:ymd(new Date()),kg0:kg,fat0:cp.fat,lean0:cp.lean};
+ const M={tipo,grasa,musc,ritmo,...(grasa?{peso:Math.round((kg-grasa)*10)/10}:{}),sem:Math.ceil((grasa||musc)/ritmo-1e-9),desde:ymd(new Date()),kg0:kg,fat0:cp.fat,lean0:cp.lean};
  S.meta=M;saveSettings();renderBody();
 });
 $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;$('#cuerpo').scrollTop=0});
@@ -1912,6 +1922,7 @@ $('#bEdit').addEventListener('click',()=>{fillForm();$('#bForm').hidden=false;$(
 const PRE=[];for(const x of srcsOf('st/nino')){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}
 /* Las miniaturas de Rutinas y de cada sesión se bajan apenas abre la app: así las listas aparecen completas */
 setTimeout(()=>{const u=new Set([...STH,...Object.values(PLAN).flatMap(P=>P.ex.map(e=>thumb(e.n)))]);for(const x of u){const m=new Image();m.src=x;m.decode&&m.decode().catch(()=>{});PRE.push(m)}},800);
+function nSets(s){const P=PLAN[s.key];if(!P||!P.vita)return s.sets.length;const f=new Set(P.g.str.map(i=>P.ex[i].n));return s.sets.filter(x=>f.has(x.ex)).length}
 function renderBody(msg){
  const B=bodyNow();
  if(!B){fillForm();$('#bForm').hidden=false;$('#bMain').hidden=true;$('#bEdit').hidden=true;return}
@@ -1922,7 +1933,8 @@ function renderBody(msg){
  const end=parseYmd(M.desde);end.setDate(end.getDate()+M.sem*7);
  $('#gTitle').textContent='Meta al '+dmy(ymd(end));
  const bar=(cls,t,done,goal)=>{const f=Math.max(0,Math.min(1,done/goal));return`<div class="gbar ${cls}"><div class="bt"><span>${t}</span><span><b>${num(Math.max(0,done))}</b> de ${num(goal)} kg</span></div><div class="tr"><i style="width:${(f*100).toFixed(1)}%"></i></div></div>`};
- $('#gBars').innerHTML=(M.grasa?bar('','Grasa perdida',M.fat0-cp.fat,M.grasa):'')+(M.musc?bar('mu','Masa magra ganada',cp.lean-M.lean0,M.musc):'');
+ const pT=M.peso||M.kg0-M.grasa,wbar=M.grasa?`<div class="gbar"><div class="bt"><span>Hoy <b>${num(k.kg)} kg</b></span><span>Meta <b>${num(pT)} kg</b></span></div><div class="tr"><i style="width:${(Math.max(0,Math.min(1,(M.kg0-k.kg)/M.grasa))*100).toFixed(1)}%"></i></div></div>`:'';
+ $('#gBars').innerHTML=wbar+(M.musc?bar('mu','Masa magra ganada',cp.lean-M.lean0,M.musc):'');
  const left=Math.max(0,Math.ceil((end-new Date())/864e5/7)),wk=M.ritmo||(M.grasa?M.grasa/M.sem:M.musc/M.sem);
  $('#gNote').textContent=msg||(left?`${M.grasa?'−':'+'}${num2(wk)} kg por semana · faltan ${left} semanas`:'Llegó la fecha: pon una meta nueva en Mis datos.');
  // Gráfico: peso real y la línea de la meta
@@ -1974,7 +1986,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.12';
+const APPV='2026-12-09.13';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
