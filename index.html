@@ -862,10 +862,12 @@ function paintBg(el,key,img){
  const scr=el.closest('.bleed');if(!scr)return;
  const set=c=>{if(c&&el._key===key){scr.style.setProperty('--bg',c);updTop()}};
  if(BGC[img.src])return set(BGC[img.src]);
- const go=()=>{try{const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
-  x.drawImage(img,2,h*.9,w*.12,h*.06,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
-  const n=d.length/4;BGC[img.src]=`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`;set(BGC[img.src])}catch(_){}};
- if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
+ /* En iPhone, una lámina que aún no termina de decodificarse se lee transparente (sale negro): se espera a decode() y se descarta la muestra vacía */
+ let tries=0;
+ const go=()=>{try{const w=img.naturalWidth,h=img.naturalHeight;if(!w)throw 0;const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+  x.drawImage(img,2,h*.9,w*.12,h*.06,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0,a=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];a+=d[i+3]}
+  const n=d.length/4;if(a<n*250)throw 0;BGC[img.src]=`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`;set(BGC[img.src])}catch(_){if(tries++<4&&el._key===key)setTimeout(go,150*tries)}};
+ if(img.decode)img.decode().then(go,()=>img.addEventListener('load',go,{once:true}));else if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true});
 }
 function preload(keys){for(const k of keys)for(const s of srcsOf(k)){const m=new Image();m.src=s}}
 
@@ -953,7 +955,7 @@ Object.assign(PLAN,{
 });
 /* Sesiones aprobadas: dosis fija; las claves antiguas quedan para el historial. */
 Object.assign(PLAN,{
- H1:{"t":"Pecho y hombros","s":"Deja 1 a 3 en reserva","min":35,"fixed":1,ex:[
+ H1:{"t":"Pecho y hombros a fondo","s":"Deja 1 a 3 en reserva","min":35,"fixed":1,ex:[
   {"n":"Marcha","tip":"Sube rodillas, mueve brazos","t":"Camina en el sitio con ritmo y mueve los brazos. Respira tranquilo.","s":1,"r":[60,60],"d":0,"fixed":1,"seg":1},
   {"n":"Dislocaciones de hombro con liga","tip":"Brazos rectos, movimiento lento","t":"Agarra la liga ancha y pasa los brazos de adelante hacia atrás sin doblar los codos. Si te cuesta, agarra más ancho.","s":1,"r":[10,10],"d":0,"fixed":1},
   {"n":"Retracciones escapulares","tip":"Junta los omóplatos atrás","t":"Lleva los hombros atrás y abajo, como si juntaras los omóplatos. Mantén un segundo.","s":1,"r":[10,10],"d":30,"fixed":1},
@@ -964,7 +966,7 @@ Object.assign(PLAN,{
   {"n":"Elevaciones laterales con liga","tip":"Sube hasta los hombros","t":"Pisa la liga y sube los brazos a los lados hasta la altura de los hombros. Baja contando dos.","s":2,"r":[12,20],"d":60,"fixed":1},
   {"n":"Extensión de tríceps en aros","tip":"Codos quietos, estira completo","t":"Inclínate hacia adelante agarrando los aros, dobla los codos llevando la frente hacia adelante y estíralos de nuevo. Los codos no se mueven.","s":3,"r":[10,15],"d":60,"fixed":1}
  ]},
- H2:{"t":"Espalda y bíceps","s":"Deja 1 a 3 en reserva","min":35,"fixed":1,ex:[
+ H2:{"t":"Espalda y bíceps a fondo","s":"Deja 1 a 3 en reserva","min":35,"fixed":1,ex:[
   {"n":"Marcha","tip":"Sube rodillas, mueve brazos","t":"Camina en el sitio con ritmo y mueve los brazos. Respira tranquilo.","s":1,"r":[60,60],"d":0,"fixed":1,"seg":1},
   {"n":"Dislocaciones de hombro con liga","tip":"Brazos rectos, movimiento lento","t":"Agarra la liga ancha y pasa los brazos de adelante hacia atrás sin doblar los codos.","s":1,"r":[10,10],"d":0,"fixed":1},
   {"n":"Retracciones escapulares","tip":"Junta los omóplatos atrás","t":"Lleva los hombros atrás y abajo, como si juntaras los omóplatos. Mantén un segundo.","s":1,"r":[10,10],"d":30,"fixed":1},
@@ -1189,8 +1191,8 @@ function startNative(){
  if(native){try{native.start()}catch(_){}return}
  const r=new NativeSR();r.lang=(voice&&voice.lang)||'es-MX';r.continuous=true;r.interimResults=false;
  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)heard(e.results[i][0].transcript)};
- r.onstart=()=>{mic.on=true;micUI()};
- r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){mic.kind=null;mic.on=false;micUI()}};
+ r.onstart=()=>{mic.on=true;micUI();micRelease()};
+ r.onerror=e=>{micRelease();if(e.error==='not-allowed'||e.error==='service-not-allowed'){mic.kind=null;mic.on=false;micUI()}};
  r.onend=()=>{mic.on=false;micUI();if(mic.kind==='native'&&(run.active||micTest))setTimeout(()=>{try{r.start()}catch(_){}} ,300)};
  native=r;mic.kind='native';try{r.start()}catch(_){}
 }
@@ -1199,6 +1201,7 @@ function startMic(){
  if(DICT){mic.kind='dict';DICT.start().catch(e=>{mic.on=false;if(e&&e.code==='not_granted'){mic.kind=null;S.mic=false}micUI()});return}
  if(!inArtifact&&NativeSR)startNative();
 }
+function micRelease(){if(!run.hold)return;run.t0+=now()-run.hold;run.hold=0}
 function stopMic(){const k=mic.kind;mic.kind=null;mic.on=false;try{if(k==='native'&&native)native.stop()}catch(_){}try{if(k==='dict'&&DICT)DICT.stop()}catch(_){}micUI()}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
 const NUM={cero:0,un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiun:21,veintiuno:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,treinta:30,cuarenta:40,cincuenta:50,sesenta:60};
@@ -1218,9 +1221,9 @@ const cur=()=>run.q[run.k];
 const now=()=>performance.now();
 const elapsed=()=>((run.paused?run.pauseAt:now())-run.t0)*SPEED/1000;
 const remaining=()=>run.dur-elapsed();
-function setPhase(ph,o={}){run.phase=ph;run.t0=now();run.dur=o.dur||0;run.cues=(o.cues||[]).filter(Boolean).map(c=>({...c,done:false}));run.onEnd=o.onEnd||null;run.label=o.label||'';render()}
+function setPhase(ph,o={}){run.phase=ph;run.t0=now();if(run.hold)run.hold=now();run.dur=o.dur||0;run.cues=(o.cues||[]).filter(Boolean).map(c=>({...c,done:false}));run.onEnd=o.onEnd||null;run.label=o.label||'';render()}
 setInterval(()=>{
- if(!run.active||run.paused||document.hidden)return;
+ if(!run.active||run.paused||run.hold||document.hidden)return;
  if(run.dur){const rem=remaining(),due=run.cues.filter(c=>!c.done&&rem<=c.at);due.forEach(c=>c.done=true);if(due.length)due.reduce((a,c)=>c.at<a.at?c:a).fn();
   if(rem<=0&&run.onEnd){const f=run.onEnd;run.onEnd=null;f()}}
  paint();
@@ -1254,7 +1257,8 @@ function startSession(key,resume){
  if(run.k>=run.q.length)run.k=run.q.length-1;
  preload([...WK,G.escucha,G.descansa,G.jugo,G.podio,...(doneDays().length>=TOTAL-1?[G.gala]:[]),...new Set(run.q.map(s=>exKey(s.ex.n)))]);
  view('run');
- keepAwake();startMic();
+ /* iOS pregunta por el micrófono cada vez que se abre la app instalada: el reloj espera la respuesta (hasta 15 s) para no comerse el calentamiento */
+ run.hold=0;keepAwake();startMic();if(mic.kind==='native'&&!mic.on){run.hold=now();setTimeout(micRelease,15000)}
  const nEx=PLAN[key].ex.length;
  if(resume){SND.empieza();say(`Retomamos ${PLAN[key].t}. `+stepText(cur(),true));setPhase('ready',{dur:15,cues:[{at:3,fn:countIn}],onEnd:startWork});return}
  saveSession(sess);SND.empieza();
@@ -1500,7 +1504,8 @@ function render(){
  /* Al cambiar de fase, el texto entra con un fundido corto y VoiceOver dice en qué fase estás */
  if(p!==lastP){lastP=p;try{[nm,info,btns].forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'}))}catch(_){}
   $('#rLive').textContent={paused:'En pausa',warm:'Calentamiento: '+nameT,ready:'Prepárate: '+nameT,work:nameT,hold:'Aguanta: '+nameT,switch:'Cambia de lado',ask:nameT,rest:'Descanso'}[p]||''}
- hint.hidden=!hint.textContent;
+ /* En «Prepárate» y en la serie, el hueco del rótulo se reserva siempre: así «Vamos» y «Terminé» quedan en el mismo sitio y el toque no cae en el rótulo */
+ hint.hidden=!hint.textContent&&p!=='ready'&&p!=='work';hint.style.visibility=hint.textContent?'':'hidden';
  micUI();paint();
 }
 function paint(){
@@ -1560,7 +1565,7 @@ function renderMore(p,k,info){
 /* ---------- Todos los entrenos ---------- */
 const KEYS=['A','PA','B','PB','C'];
 const partsOf=k=>PLAN[k].ex.flatMap(e=>e.ss?[e,{...e,n:e.ss,ss:null,tip:'en superserie con '+e.n}]:[e]);
-const rango=x=>x.r?`${x.r[0]} a ${x.r[1]}${x.seg?' s':''}`:'al fallo';
+const rango=x=>x.r?`${x.r[0]===x.r[1]?x.r[0]:x.r[0]+' a '+x.r[1]}${x.seg?' s':''}`:'al fallo';
 const fmtRest=d=>d>=60?(d%60?`${Math.floor(d/60)} min ${d%60} s`:`${d/60} min`):`${d} s`;
 let libK='A',libI=0;
 const thumb=n=>{const k=exKey(n),ss=srcsOf(k);return ss[ss.length-1]};
@@ -1598,7 +1603,7 @@ function renderPlan(k,loose){
  $('#planSub').textContent=loose?`${capi(PLAN[k].s)} · ${PLAN[k].min||estMin(buildQueue(k,LP,false))} min`:today?`Hoy · ${p.rir}`:capi(PLAN[k].s);
  $('#planGo').hidden=!loose;$('#planScr .ib.up').dataset.to=loose?'cat':'lib';
  $('#planList').innerHTML=xs.map((x,i)=>{
-  let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?x.r[0]+'–'+x.r[1]+(x.seg?' s':''):'fallo'}`;
+  let em;if(today){const c=q.filter(s=>s.ex.n===x.n).length,t=targetFor(x,0);em=`${c} × ${t==null?'fallo':t+(x.seg?' s':'')}${x.lado?' c/u':''}`}else em=`${x.s} × ${x.r?(x.r[0]===x.r[1]?x.r[0]:x.r[0]+'–'+x.r[1])+(x.seg?' s':''):'fallo'}`;
   return`<button data-x="${i}"><img src="${thumb(x.n)}" alt=""><b>${esc(shortName(x.n))}</b><span>${esc(em)}</span></button>`}).join('');
 }
 function renderEx(i){
@@ -1607,7 +1612,7 @@ function renderEx(i){
  $('#exChip').textContent=`${libI+1} de ${xs.length}`;
  $('#exName').textContent=shortName(x.n);
  const lado=x.lado?` por ${x.lado}`:'';
- $('#exInfo').textContent=`${x.s} × ${rango(x)} · ${fmtRest(x.d)}`;
+ $('#exInfo').textContent=`${x.s} × ${rango(x)}`+(x.d?` · ${fmtRest(x.d)}`:'');
 }
 
 /* ---------- Estiramientos: profundos, lentos, sin fuerza ---------- */
@@ -1901,7 +1906,7 @@ rate.addEventListener('input',rateP);const rateDesc=Object.getOwnPropertyDescrip
 Object.defineProperty(rate,'value',{get(){return rateDesc.get.call(this)},set(v){rateDesc.set.call(this,v);rateP()},configurable:true});rateP();
 
 /* ---------- Actualizar la app (instalada en el inicio no hay botón de recargar) ---------- */
-const APPV='2026-12-09.5';
+const APPV='2026-12-09.6';
 $('#updTxt').textContent='Versión '+APPV.slice(8,10)+'/'+APPV.slice(5,7)+'.'+APPV.split('.')[1];
 async function newestV(){try{const t=await (await fetch('index.html?c='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);return m?m[1]:null}catch(_){return null}}
 $('#updBtn').addEventListener('click',async()=>{
@@ -2024,6 +2029,11 @@ function primary(){
  else if(p==='rest')skipRest();
  else if(p==='ready'){run.onEnd=null;say('Vamos.');startWork()}
  else if(p==='warm'){run.onEnd=null;warmStep(run.warm+1)}
+ /* En un aguante, «seguir» lo da por terminado: si falta el otro lado, pasa a él; si no, anota los segundos que de verdad aguantó */
+ else if((p==='hold'||p==='switch')&&run.onEnd){
+  const st=cur(),f=run.onEnd;run.onEnd=null;run.cues=[];
+  if(p==='switch'||(st.ex.lado&&run.side===0))f();else{SND.termina();record(Math.max(1,Math.round((now()-run.t0)/1000)),false,'Listo. ')}
+ }
  else return false;
  return true;
 }
